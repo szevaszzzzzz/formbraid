@@ -1,0 +1,28 @@
+{
+  "name": "@formbraid/designer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@formbraid/core": "workspace:*",
+    "@formbraid/renderer": "workspace:*",
+    "@dnd-kit/react": "0.5.1",
+    "zustand": "5.0.15"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "formbraid-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "engines": {
+    "node": ">=24.22.0 <25",
+    "bun": ">=1.4.3 <1.5"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter @formbraid/demo dev",
+    "preview": "bun run --filter @formbraid/demo preview",
+    "typecheck": "tsc -b",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "docs:check": "node scripts/check-docs.mjs",
+    "check": "bun run typecheck && bun run check:boundaries && bun run docs:check",
+    "build:packages": "tsc -b packages/core packages/renderer packages/designer packages/compat-v3 && node scripts/build-packages.mjs",
+    "build:demo": "bun run --filter @formbraid/demo build",
+    "build": "bun run build:packages && bun run build:demo"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

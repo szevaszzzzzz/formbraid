@@ -1,0 +1,20 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/renderer"
+    },
+    {
+      "path": "./packages/designer"
+    },
+    {
+      "path": "./packages/compat-v3"
+    },
+    {
+      "path": "./apps/demo"
+    }
+  ]
+}
