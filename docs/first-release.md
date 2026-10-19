@@ -34,13 +34,13 @@ PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主
 
 ### 技术栈图
 
-下图按职责展示技术选型。工程工具和 UI 示例已接通；表单状态、校验、拖拽与日期能力的依赖已安装，正式表单功能仍待实现。
+下图按职责展示技术选型。工程工具和 React / Base UI 示例已接通；后续通用 UI 组件采用 shadcn/ui（Base UI 版本），组件源码尚待接入。表单状态、校验、拖拽与日期能力的依赖已安装，正式表单功能仍待实现。
 
 ```mermaid
 flowchart TB
     Tools["工程基础（已接通）<br/>Bun workspaces：依赖安装与脚本<br/>Node.js：工具运行时"]
     Build["开发与编译（已接通）<br/>Vite：开发服务 / JavaScript 与 CSS<br/>TypeScript CLI：类型检查 / 声明生成"]
-    UI["界面基础（示例已接通）<br/>React / React DOM / Base UI<br/>Tailwind CSS / CSS Variables"]
+    UI["界面基础<br/>React / React DOM / Base UI（示例已接通）<br/>shadcn/ui：组件源码（待接入）<br/>Tailwind CSS / CSS Variables"]
     Fill["填报与校验（待实现）<br/>React Hook Form<br/>Valibot / RHF Resolver"]
     Editing["设计器（待实现）<br/>Zustand / dnd kit"]
     Dates["日期字段（待实现）<br/>DayPicker / date-fns"]
@@ -53,7 +53,11 @@ flowchart TB
 
 技术栈图中的连线表示工具或能力的支撑关系。当前 `check` 执行类型、依赖边界和文档检查；Playwright 已用于临时工程验证，Vitest / Testing Library 的正式表单用例待功能实现后执行。源码开发、库构建与示例站构建的具体配置见 [README 的构建流程](../README.md#vite-配置与构建流程)。
 
-工具和依赖版本以各工作区 `package.json`、[锁文件](../bun.lock)为准。Base UI 封装留在内部，shadcn 源码按需参考，首版不单独发布 UI 包。
+工具和依赖版本以各工作区 `package.json`、[锁文件](../bun.lock)为准。
+
+渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。shadcn/ui 提供按钮、输入、选择、对话框等基础界面组件；Schema、字段注册、值控制与设计状态由 FormBraid 实现。当前示例直接使用 Base UI，尚未引入 shadcn/ui 组件源码。
+
+接入组件时统一适配 `formbraid` 类名前缀、主题变量与弹层容器，随库构建输出 CSS，宿主无需配置 Tailwind 或运行 shadcn CLI。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
 
 ### 包依赖架构图
 

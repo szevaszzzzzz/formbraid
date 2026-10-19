@@ -4,6 +4,8 @@
 
 当前已建立 Bun 工作区、四个包入口、类型检查、ESM / CSS 构建与示例入口。各包仅导出连通性占位 `PACKAGE_NAME`；表单设计、渲染和 VForm 导入尚未实现。所有包为 private，npm 命名空间与开源许可待确认。
 
+后续渲染器与设计器的通用 UI 组件采用 shadcn/ui（Base UI 版本），按需纳入 TypeScript / TSX 源码；当前尚未接入组件源码。技术选型与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
+
 ## 开发
 
 使用 Bun 1.4.3、Node.js 24.22.0；依赖版本以各工作区 `package.json` 与 `bun.lock` 为准。
