@@ -1,8 +1,8 @@
 # FormBraid · 织表
 
-将字段与规则编织成表单。React 表单组件库与示例站，支持范围见[首版设计](./docs/first-release.md)，开发顺序见 [TODO 计划](./TODO.md)。
+简洁而不简单的 React 表单设计器与渲染器。以极致轻量化为方向，让使用方在接入、使用和维护上尽量没有负担。具体取舍见[项目方向](./docs/first-release.md#0-项目方向与取舍)，支持范围见[首版设计](./docs/first-release.md)，开发顺序见 [TODO 计划](./TODO.md)。
 
-当前已建立 Bun 工作区、四个包入口、类型检查、ESM / CSS 构建与示例入口。各包仅导出连通性占位 `PACKAGE_NAME`；表单设计、渲染和 VForm 导入尚未实现。所有包为 private，npm 命名空间与开源许可待确认。
+当前已建立 Bun 工作区、四个包入口、类型检查、ESM / CSS 构建与示例入口；`core` 已实现原生协议类型、结构解析、遍历及 JSON 导入导出。值管理、填写校验、表单设计、渲染和 VForm 导入尚未实现；其余包仍只导出连通性占位 `PACKAGE_NAME`。所有包为 private，npm 命名空间与开源许可待确认。
 
 后续渲染器与设计器的通用 UI 组件采用 shadcn/ui（Base UI 版本），按需纳入 TypeScript / TSX 源码；当前尚未接入组件源码。技术选型与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
 
@@ -53,7 +53,37 @@ formbraid/
 
 `renderer` 按功能命名，与 `designer` 对应；其 npm 包名为 `@formbraid/renderer`，表示面向 React 的渲染器。目录名用于仓库导航，宿主的导入路径由包内 `package.json` 的 `name` 与 `exports` 决定。
 
-后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前只验证了骨架的打包与消费，发布前仍需完成业务功能、设计器的样式与独立消费验证，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
+后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前已验证工程骨架的打包消费并实现核心协议，发布前仍需完成表单功能、设计器的样式与独立消费验证，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
+
+## 核心协议
+
+协议类型位于 `packages/core/src/types/`，按数据基础、显示配置、组件配置、节点、规则和协议接口拆分。类型与运行函数统一从 `@formbraid/core` 导入；包内直接引用对应的类型文件。
+
+当前可调用 `parseSchema / importSchema / exportSchema / walkSchema`，接口、内置配置与边界见[原生协议 API](./docs/first-release.md#原生协议-api已实现)。以下示例只解析和导出协议：
+
+```ts
+import { parseSchema, exportSchema, walkSchema } from '@formbraid/core';
+
+const result = parseSchema({
+  format: 'formbraid',
+  schemaVersion: '1.0.0',
+  nodes: [{
+    id: 'name_field', kind: 'field', component: 'text-input',
+    binding: { path: ['name'] }, label: { text: '姓名' },
+    validation: { required: true },
+  }],
+});
+
+if (result.schema === null) {
+  console.error(result.diagnostics);
+} else {
+  walkSchema(result.schema, (node, context) => console.log(node.id, context.path));
+  const saved = exportSchema(result.schema);
+  if (saved.json !== null) console.log(saved.json);
+}
+```
+
+成功解析的 Schema 与输入隔离，扩展数据原样保留；非法版本、组件、容器层级、重复 ID、绑定冲突及联动声明返回可定位诊断。追加字段标识需通过本次调用的 `options.customFields` 显式声明；这些入口尚不提供填写、默认值补全或联动执行能力。
 
 ## Vite 配置与构建流程
 
