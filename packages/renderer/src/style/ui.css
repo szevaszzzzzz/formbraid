@@ -1,0 +1,287 @@
+/* Adapted from shadcn/ui Base Nova, commit ba1503c64472b82256d9de95e2e62c5901a38e8b.
+ * Official declarations retain their values. Names and cascade are adapted for scoped, standalone CSS.
+ * Calendar includes the single-date composition used by this renderer. See ../../THIRD_PARTY_NOTICES.
+ */
+.formbraid .formbraid-button {
+  @apply formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:rounded-lg formbraid:border formbraid:border-transparent formbraid:bg-clip-padding formbraid:text-sm formbraid:font-medium formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:active:not-aria-[haspopup]:translate-y-px formbraid:[&_svg:not([class*='size-'])]:size-4;
+}
+
+.formbraid .formbraid-button-variant-default {
+  @apply formbraid:bg-primary formbraid:text-primary-foreground formbraid:hover:bg-primary/80;
+}
+
+.formbraid .formbraid-button-variant-outline {
+  @apply formbraid:border-border formbraid:bg-background formbraid:hover:bg-muted formbraid:hover:text-foreground formbraid:dark:bg-input/30 formbraid:dark:border-input formbraid:dark:hover:bg-input/50 formbraid:aria-expanded:bg-muted formbraid:aria-expanded:text-foreground;
+}
+
+.formbraid .formbraid-button-variant-secondary {
+  @apply formbraid:bg-secondary formbraid:text-secondary-foreground formbraid:hover:bg-[color-mix(in_oklch,var(--formbraid-secondary),var(--formbraid-foreground)_5%)] formbraid:aria-expanded:bg-secondary formbraid:aria-expanded:text-secondary-foreground;
+}
+
+.formbraid .formbraid-button-variant-ghost {
+  @apply formbraid:hover:bg-muted formbraid:hover:text-foreground formbraid:dark:hover:bg-muted/50 formbraid:aria-expanded:bg-muted formbraid:aria-expanded:text-foreground;
+}
+
+.formbraid .formbraid-button-variant-destructive {
+  @apply formbraid:bg-destructive/10 formbraid:hover:bg-destructive/20 formbraid:focus-visible:ring-destructive/20 formbraid:dark:focus-visible:ring-destructive/40 formbraid:dark:bg-destructive/20 formbraid:text-destructive formbraid:focus-visible:border-destructive/40 formbraid:dark:hover:bg-destructive/30;
+}
+
+.formbraid .formbraid-button-variant-link {
+  @apply formbraid:text-primary formbraid:underline-offset-4 formbraid:hover:underline;
+}
+
+.formbraid .formbraid-button-size-xs {
+  @apply formbraid:h-6 formbraid:gap-1 formbraid:rounded-[min(var(--formbraid-radius-md),10px)] formbraid:px-2 formbraid:text-xs formbraid:in-data-[slot=button-group]:rounded-lg formbraid:has-data-[icon=inline-end]:pr-1.5 formbraid:has-data-[icon=inline-start]:pl-1.5 formbraid:[&_svg:not([class*='size-'])]:size-3;
+}
+
+.formbraid .formbraid-button-size-sm {
+  @apply formbraid:h-7 formbraid:gap-1 formbraid:rounded-[min(var(--formbraid-radius-md),12px)] formbraid:px-2.5 formbraid:text-[0.8rem] formbraid:in-data-[slot=button-group]:rounded-lg formbraid:has-data-[icon=inline-end]:pr-1.5 formbraid:has-data-[icon=inline-start]:pl-1.5 formbraid:[&_svg:not([class*='size-'])]:size-3.5;
+}
+
+.formbraid .formbraid-button-size-default {
+  @apply formbraid:h-8 formbraid:gap-1.5 formbraid:px-2.5 formbraid:has-data-[icon=inline-end]:pr-2 formbraid:has-data-[icon=inline-start]:pl-2;
+}
+
+.formbraid .formbraid-button-size-lg {
+  @apply formbraid:h-9 formbraid:gap-1.5 formbraid:px-2.5 formbraid:has-data-[icon=inline-end]:pr-2 formbraid:has-data-[icon=inline-start]:pl-2;
+}
+
+.formbraid .formbraid-button-size-icon-xs {
+  @apply formbraid:size-6 formbraid:rounded-[min(var(--formbraid-radius-md),10px)] formbraid:in-data-[slot=button-group]:rounded-lg formbraid:[&_svg:not([class*='size-'])]:size-3;
+}
+
+.formbraid .formbraid-button-size-icon-sm {
+  @apply formbraid:size-7 formbraid:rounded-[min(var(--formbraid-radius-md),12px)] formbraid:in-data-[slot=button-group]:rounded-lg;
+}
+
+.formbraid .formbraid-button-size-icon {
+  @apply formbraid:size-8;
+}
+
+.formbraid .formbraid-button-size-icon-lg {
+  @apply formbraid:size-9;
+}
+
+.formbraid .formbraid-input {
+  @apply formbraid:dark:bg-input/30 formbraid:border-input formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:disabled:bg-input/50 formbraid:dark:disabled:bg-input/80 formbraid:h-8 formbraid:rounded-lg formbraid:border formbraid:bg-transparent formbraid:px-2.5 formbraid:py-1 formbraid:text-base formbraid:transition-colors formbraid:file:h-6 formbraid:file:text-sm formbraid:file:font-medium formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:md:text-sm;
+}
+
+.formbraid .formbraid-textarea {
+  @apply formbraid:border-input formbraid:dark:bg-input/30 formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:disabled:bg-input/50 formbraid:dark:disabled:bg-input/80 formbraid:rounded-lg formbraid:border formbraid:bg-transparent formbraid:px-2.5 formbraid:py-2 formbraid:text-base formbraid:transition-colors formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:md:text-sm;
+}
+
+.formbraid .formbraid-checkbox {
+  @apply formbraid:border-input formbraid:dark:bg-input/30 formbraid:data-checked:bg-primary formbraid:data-checked:text-primary-foreground formbraid:dark:data-checked:bg-primary formbraid:data-checked:border-primary formbraid:aria-invalid:aria-checked:border-primary formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:flex formbraid:size-4 formbraid:items-center formbraid:justify-center formbraid:rounded-[4px] formbraid:border formbraid:transition-colors formbraid:group-has-disabled/field:opacity-50 formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:group-has-[:focus-visible]/field-label:ring-0 formbraid:group-has-[:focus-visible]/field-label:not-data-checked:border-input formbraid:group-has-[:focus-visible]/field-label:data-checked:border-primary;
+}
+
+.formbraid .formbraid-checkbox-indicator {
+  @apply formbraid:[&>svg]:size-3.5;
+}
+
+.formbraid .formbraid-radio-group {
+  @apply formbraid:grid formbraid:gap-2;
+}
+
+.formbraid .formbraid-radio {
+  @apply formbraid:border-input formbraid:dark:bg-input/30 formbraid:data-checked:bg-primary formbraid:data-checked:text-primary-foreground formbraid:dark:data-checked:bg-primary formbraid:data-checked:border-primary formbraid:aria-invalid:aria-checked:border-primary formbraid:aria-invalid:border-destructive formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:dark:aria-invalid:border-destructive/50 formbraid:flex formbraid:size-4 formbraid:rounded-full formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:group-has-[:focus-visible]/field-label:ring-0 formbraid:group-has-[:focus-visible]/field-label:not-data-checked:border-input formbraid:group-has-[:focus-visible]/field-label:data-checked:border-primary;
+}
+
+.formbraid .formbraid-radio-indicator {
+  @apply formbraid:flex formbraid:size-4 formbraid:items-center formbraid:justify-center;
+}
+
+.formbraid .formbraid-radio-indicator-icon {
+  @apply formbraid:bg-primary-foreground formbraid:absolute formbraid:top-1/2 formbraid:left-1/2 formbraid:size-2 formbraid:-translate-x-1/2 formbraid:-translate-y-1/2 formbraid:rounded-full;
+}
+
+.formbraid .formbraid-select-trigger {
+  @apply formbraid:border-input formbraid:data-placeholder:text-muted-foreground formbraid:dark:bg-input/30 formbraid:dark:hover:bg-input/50 formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:gap-1.5 formbraid:rounded-lg formbraid:border formbraid:bg-transparent formbraid:py-2 formbraid:pr-2 formbraid:pl-2.5 formbraid:text-sm formbraid:transition-colors formbraid:select-none formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:data-[size=default]:h-8 formbraid:data-[size=sm]:h-7 formbraid:data-[size=sm]:rounded-[min(var(--formbraid-radius-md),10px)] formbraid:*:data-[slot=select-value]:flex formbraid:*:data-[slot=select-value]:gap-1.5 formbraid:[&_svg:not([class*='size-'])]:size-4;
+}
+
+.formbraid .formbraid-select-value {
+  @apply formbraid:flex formbraid:flex-1 formbraid:text-left;
+}
+
+.formbraid .formbraid-select-trigger-icon {
+  @apply formbraid:text-muted-foreground formbraid:size-4;
+}
+
+.formbraid .formbraid-select-popup {
+  @apply formbraid:bg-popover formbraid:text-popover-foreground formbraid:data-open:animate-in formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-open:fade-in-0 formbraid:data-closed:zoom-out-95 formbraid:data-open:zoom-in-95 formbraid:data-[side=bottom]:slide-in-from-top-2 formbraid:data-[side=left]:slide-in-from-right-2 formbraid:data-[side=right]:slide-in-from-left-2 formbraid:data-[side=top]:slide-in-from-bottom-2 formbraid:ring-foreground/10 formbraid:min-w-36 formbraid:rounded-lg formbraid:shadow-md formbraid:ring-1 formbraid:duration-100;
+}
+
+.formbraid .formbraid-select-popup {
+  @apply formbraid:data-[side=inline-start]:slide-in-from-right-2 formbraid:data-[side=inline-end]:slide-in-from-left-2;
+}
+
+.formbraid .formbraid-select-item {
+  @apply formbraid:focus:bg-accent formbraid:focus:text-accent-foreground formbraid:not-data-[variant=destructive]:focus:**:text-accent-foreground formbraid:gap-1.5 formbraid:rounded-md formbraid:py-1 formbraid:pr-8 formbraid:pl-1.5 formbraid:text-sm formbraid:[&_svg:not([class*='size-'])]:size-4 formbraid:*:[span]:last:flex formbraid:*:[span]:last:items-center formbraid:*:[span]:last:gap-2;
+}
+
+.formbraid .formbraid-select-item-indicator {
+  @apply formbraid:pointer-events-none formbraid:absolute formbraid:right-2 formbraid:flex formbraid:size-4 formbraid:items-center formbraid:justify-center;
+}
+
+.formbraid .formbraid-select-group {
+  @apply formbraid:scroll-my-1 formbraid:p-1;
+}
+
+.formbraid .formbraid-select-item-text {
+  @apply formbraid:flex formbraid:flex-1 formbraid:gap-2;
+}
+
+.formbraid .formbraid-select-scroll-up-button {
+  @apply formbraid:bg-popover formbraid:z-10 formbraid:flex formbraid:cursor-default formbraid:items-center formbraid:justify-center formbraid:py-1 formbraid:[&_svg:not([class*='size-'])]:size-4;
+}
+
+.formbraid .formbraid-select-scroll-down-button {
+  @apply formbraid:bg-popover formbraid:z-10 formbraid:flex formbraid:cursor-default formbraid:items-center formbraid:justify-center formbraid:py-1 formbraid:[&_svg:not([class*='size-'])]:size-4;
+}
+
+.formbraid .formbraid-switch {
+  @apply formbraid:data-checked:bg-primary formbraid:data-unchecked:bg-input formbraid:focus-visible:border-ring formbraid:focus-visible:ring-ring/50 formbraid:aria-invalid:ring-destructive/20 formbraid:dark:aria-invalid:ring-destructive/40 formbraid:aria-invalid:border-destructive formbraid:dark:aria-invalid:border-destructive/50 formbraid:dark:data-unchecked:bg-input/80 formbraid:shrink-0 formbraid:rounded-full formbraid:border formbraid:border-transparent formbraid:focus-visible:ring-3 formbraid:aria-invalid:ring-3 formbraid:group-has-[:focus-visible]/field-label:ring-0 formbraid:group-has-[:focus-visible]/field-label:border-transparent formbraid:data-[size=default]:h-[18.4px] formbraid:data-[size=default]:w-[32px] formbraid:data-[size=sm]:h-[14px] formbraid:data-[size=sm]:w-[24px];
+}
+
+.formbraid .formbraid-switch-thumb {
+  @apply formbraid:bg-background formbraid:dark:data-unchecked:bg-foreground formbraid:dark:data-checked:bg-primary-foreground formbraid:rounded-full formbraid:group-data-[size=default]/switch:size-4 formbraid:group-data-[size=sm]/switch:size-3 formbraid:group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] formbraid:group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] formbraid:group-data-[size=default]/switch:data-unchecked:translate-x-0 formbraid:group-data-[size=sm]/switch:data-unchecked:translate-x-0;
+}
+
+.formbraid .formbraid-popover-content {
+  @apply formbraid:bg-popover formbraid:text-popover-foreground formbraid:data-open:animate-in formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-open:fade-in-0 formbraid:data-closed:zoom-out-95 formbraid:data-open:zoom-in-95 formbraid:data-[side=bottom]:slide-in-from-top-2 formbraid:data-[side=left]:slide-in-from-right-2 formbraid:data-[side=right]:slide-in-from-left-2 formbraid:data-[side=top]:slide-in-from-bottom-2 formbraid:ring-foreground/10 formbraid:flex formbraid:flex-col formbraid:gap-2.5 formbraid:rounded-lg formbraid:p-2.5 formbraid:text-sm formbraid:shadow-md formbraid:ring-1 formbraid:duration-100;
+}
+
+.formbraid .formbraid-popover-content {
+  @apply formbraid:data-[side=inline-start]:slide-in-from-right-2 formbraid:data-[side=inline-end]:slide-in-from-left-2;
+}
+
+.formbraid .formbraid-calendar-root {
+  @apply formbraid:p-2 formbraid:[--formbraid-cell-radius:var(--formbraid-radius-md)] formbraid:[--formbraid-cell-size:--spacing(7)];
+}
+
+.formbraid .formbraid-field-label {
+  @apply formbraid:has-data-checked:bg-primary/5 formbraid:has-data-checked:border-primary/30 formbraid:dark:has-data-checked:border-primary/20 formbraid:dark:has-data-checked:bg-primary/10 formbraid:gap-2 formbraid:leading-snug formbraid:group-data-[disabled=true]/field:opacity-50 formbraid:has-[>[data-slot=field]]:rounded-lg formbraid:has-[>[data-slot=field]]:border formbraid:has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 formbraid:has-[>[data-slot=field]]:has-[:focus-visible]:border-ring formbraid:has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 formbraid:has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 formbraid:*:data-[slot=field]:p-2.5;
+}
+
+.formbraid .formbraid-field-help {
+  @apply formbraid:text-muted-foreground formbraid:text-left formbraid:text-sm formbraid:[[data-variant=legend]+&]:-mt-1.5;
+}
+
+.formbraid .formbraid-field-error {
+  @apply formbraid:text-destructive formbraid:text-sm;
+}
+
+.formbraid .formbraid-card {
+  @apply formbraid:ring-foreground/10 formbraid:bg-card formbraid:text-card-foreground formbraid:gap-(--formbraid-card-spacing) formbraid:overflow-hidden formbraid:rounded-xl formbraid:py-(--formbraid-card-spacing) formbraid:text-sm formbraid:ring-1 formbraid:[--formbraid-card-spacing:--spacing(4)] formbraid:has-data-[slot=card-footer]:pb-0 formbraid:has-[>img:first-child]:pt-0 formbraid:data-[size=sm]:[--formbraid-card-spacing:--spacing(3)] formbraid:data-[size=sm]:has-data-[slot=card-footer]:pb-0 formbraid:*:[img:first-child]:rounded-t-xl formbraid:*:[img:last-child]:rounded-b-xl formbraid:flex formbraid:flex-col;
+}
+
+.formbraid .formbraid-card-header {
+  @apply formbraid:gap-1 formbraid:rounded-t-xl formbraid:px-(--formbraid-card-spacing) formbraid:[.border-b]:pb-(--formbraid-card-spacing) formbraid:@container/card-header formbraid:grid formbraid:auto-rows-min formbraid:items-start formbraid:has-data-[slot=card-action]:grid-cols-[1fr_auto] formbraid:has-data-[slot=card-description]:grid-rows-[auto_auto];
+}
+
+.formbraid .formbraid-card-title {
+  @apply formbraid:text-base formbraid:leading-snug formbraid:font-medium formbraid:group-data-[size=sm]/card:text-sm;
+}
+
+.formbraid .formbraid-card-description {
+  @apply formbraid:text-muted-foreground formbraid:text-sm;
+}
+
+.formbraid .formbraid-card-content {
+  @apply formbraid:px-(--formbraid-card-spacing);
+}
+
+.formbraid .formbraid-table-container { @apply formbraid:relative formbraid:w-full formbraid:overflow-x-auto; }
+.formbraid .formbraid-table { @apply formbraid:w-full formbraid:caption-bottom formbraid:text-sm; border-collapse: collapse; }
+.formbraid .formbraid-table-header { @apply formbraid:[&_tr]:border-b; }
+.formbraid .formbraid-table-body { @apply formbraid:[&_tr:last-child]:border-0; }
+.formbraid .formbraid-table-row { @apply formbraid:hover:bg-muted/50 formbraid:data-[state=selected]:bg-muted formbraid:border-b formbraid:border-border formbraid:transition-colors formbraid:has-aria-expanded:bg-muted/50; }
+.formbraid .formbraid-table-head { @apply formbraid:text-foreground formbraid:h-10 formbraid:px-2 formbraid:text-left formbraid:align-middle formbraid:font-medium formbraid:whitespace-nowrap formbraid:[&:has([role=checkbox])]:pr-0; }
+.formbraid .formbraid-table-cell { @apply formbraid:p-2 formbraid:align-middle formbraid:whitespace-nowrap formbraid:[&:has([role=checkbox])]:pr-0; }
+
+.formbraid .formbraid-separator {
+  @apply formbraid:shrink-0 formbraid:bg-border formbraid:data-[orientation=horizontal]:h-px formbraid:data-[orientation=horizontal]:w-full formbraid:data-[orientation=vertical]:w-px formbraid:data-[orientation=vertical]:self-stretch;
+}
+
+.formbraid .formbraid-field-separator {
+  @apply formbraid:-my-2 formbraid:h-5 formbraid:text-sm formbraid:group-data-[variant=outline]/field-group:-mb-2 formbraid:relative;
+}
+
+.formbraid .formbraid-field-separator > .formbraid-separator {
+  @apply formbraid:absolute formbraid:inset-0 formbraid:top-1/2;
+}
+
+.formbraid .formbraid-field-separator-content {
+  @apply formbraid:text-muted-foreground formbraid:px-2 formbraid:relative formbraid:mx-auto formbraid:block formbraid:w-fit formbraid:bg-background;
+}
+
+.formbraid .formbraid-button { @apply formbraid:inline-flex formbraid:shrink-0 formbraid:items-center formbraid:justify-center formbraid:whitespace-nowrap formbraid:transition-all formbraid:outline-none formbraid:select-none formbraid:disabled:pointer-events-none formbraid:disabled:opacity-50 formbraid:[&_svg]:pointer-events-none formbraid:[&_svg]:shrink-0; }
+
+.formbraid .formbraid-input { @apply formbraid:w-full formbraid:min-w-0 formbraid:outline-none formbraid:file:inline-flex formbraid:file:border-0 formbraid:file:bg-transparent formbraid:file:text-foreground formbraid:placeholder:text-muted-foreground formbraid:disabled:pointer-events-none formbraid:disabled:cursor-not-allowed formbraid:disabled:opacity-50; }
+
+.formbraid .formbraid-textarea { @apply formbraid:flex formbraid:field-sizing-content formbraid:min-h-16 formbraid:w-full formbraid:outline-none formbraid:placeholder:text-muted-foreground formbraid:disabled:cursor-not-allowed formbraid:disabled:opacity-50; }
+
+.formbraid .formbraid-checkbox { @apply formbraid:relative formbraid:shrink-0 formbraid:outline-none formbraid:after:absolute formbraid:after:-inset-x-3 formbraid:after:-inset-y-2 formbraid:disabled:cursor-not-allowed formbraid:disabled:opacity-50; }
+
+.formbraid .formbraid-checkbox-indicator { @apply formbraid:grid formbraid:place-content-center formbraid:text-current formbraid:transition-none; }
+
+.formbraid .formbraid-radio-group { @apply formbraid:w-full; }
+
+.formbraid .formbraid-radio { @apply formbraid:relative formbraid:aspect-square formbraid:shrink-0 formbraid:border formbraid:outline-none formbraid:after:absolute formbraid:after:-inset-x-3 formbraid:after:-inset-y-2 formbraid:disabled:cursor-not-allowed formbraid:disabled:opacity-50; }
+
+.formbraid .formbraid-switch { @apply formbraid:relative formbraid:inline-flex formbraid:items-center formbraid:transition-all formbraid:outline-none formbraid:after:absolute formbraid:after:-inset-x-3 formbraid:after:-inset-y-2 formbraid:data-disabled:cursor-not-allowed formbraid:data-disabled:opacity-50; }
+
+.formbraid .formbraid-switch-thumb { @apply formbraid:pointer-events-none formbraid:block formbraid:ring-0 formbraid:transition-transform; }
+
+.formbraid .formbraid-select-trigger { @apply formbraid:flex formbraid:w-fit formbraid:items-center formbraid:justify-between formbraid:whitespace-nowrap formbraid:outline-none formbraid:disabled:cursor-not-allowed formbraid:disabled:opacity-50 formbraid:*:data-[slot=select-value]:line-clamp-1 formbraid:*:data-[slot=select-value]:flex formbraid:*:data-[slot=select-value]:items-center formbraid:[&_svg]:pointer-events-none formbraid:[&_svg]:shrink-0; }
+
+.formbraid .formbraid-select-popup { @apply formbraid:relative formbraid:isolate formbraid:z-50 formbraid:max-h-(--available-height) formbraid:w-(--anchor-width) formbraid:origin-(--transform-origin) formbraid:overflow-x-hidden formbraid:overflow-y-auto formbraid:data-[align-trigger=true]:animate-none; }
+
+.formbraid .formbraid-select-item { @apply formbraid:relative formbraid:flex formbraid:w-full formbraid:cursor-default formbraid:items-center formbraid:outline-hidden formbraid:select-none formbraid:data-disabled:pointer-events-none formbraid:data-disabled:opacity-50 formbraid:[&_svg]:pointer-events-none formbraid:[&_svg]:shrink-0; }
+
+.formbraid .formbraid-select-item-text { @apply formbraid:shrink-0 formbraid:whitespace-nowrap; }
+
+.formbraid .formbraid-select-scroll-up-button { @apply formbraid:top-0 formbraid:w-full; }
+
+.formbraid .formbraid-select-scroll-down-button { @apply formbraid:bottom-0 formbraid:w-full; }
+
+.formbraid .formbraid-popover-content { @apply formbraid:z-50 formbraid:w-72 formbraid:origin-(--transform-origin) formbraid:outline-hidden; }
+
+.formbraid .formbraid-field-label { @apply formbraid:font-medium; }
+
+.formbraid .formbraid-calendar-root { @apply formbraid:w-fit formbraid:bg-background formbraid:in-data-[slot=card-content]:bg-transparent formbraid:in-data-[slot=popover-content]:bg-transparent; }
+
+.formbraid .formbraid-calendar-months { @apply formbraid:relative formbraid:flex formbraid:flex-col formbraid:gap-4 formbraid:md:flex-row; }
+
+.formbraid .formbraid-calendar-month { @apply formbraid:flex formbraid:w-full formbraid:flex-col formbraid:gap-4; }
+
+.formbraid .formbraid-calendar-nav { @apply formbraid:absolute formbraid:inset-x-0 formbraid:top-0 formbraid:flex formbraid:w-full formbraid:items-center formbraid:justify-between formbraid:gap-1; }
+
+.formbraid .formbraid-calendar-button_previous { @apply formbraid:size-(--formbraid-cell-size) formbraid:p-0 formbraid:select-none formbraid:aria-disabled:opacity-50; }
+
+.formbraid .formbraid-calendar-button_next { @apply formbraid:size-(--formbraid-cell-size) formbraid:p-0 formbraid:select-none formbraid:aria-disabled:opacity-50; }
+
+.formbraid .formbraid-calendar-month_caption { @apply formbraid:flex formbraid:h-(--formbraid-cell-size) formbraid:w-full formbraid:items-center formbraid:justify-center formbraid:px-(--formbraid-cell-size); }
+
+.formbraid .formbraid-calendar-caption_label { @apply formbraid:font-medium formbraid:select-none formbraid:text-sm; }
+
+.formbraid .formbraid-calendar-month_grid { @apply formbraid:w-full formbraid:border-collapse; }
+
+.formbraid .formbraid-calendar-weekdays { @apply formbraid:flex; }
+
+.formbraid .formbraid-calendar-weekday { @apply formbraid:flex-1 formbraid:rounded-(--formbraid-cell-radius) formbraid:text-[0.8rem] formbraid:font-normal formbraid:text-muted-foreground formbraid:select-none; }
+
+.formbraid .formbraid-calendar-week { @apply formbraid:mt-2 formbraid:flex formbraid:w-full; }
+
+.formbraid .formbraid-calendar-day { @apply formbraid:relative formbraid:aspect-square formbraid:h-full formbraid:w-full formbraid:rounded-(--formbraid-cell-radius) formbraid:p-0 formbraid:text-center formbraid:select-none; }
+
+.formbraid .formbraid-calendar-today { @apply formbraid:rounded-(--formbraid-cell-radius) formbraid:bg-muted formbraid:text-foreground formbraid:data-[selected=true]:rounded-none; }
+
+.formbraid .formbraid-calendar-outside { @apply formbraid:text-muted-foreground formbraid:aria-selected:text-muted-foreground; }
+
+.formbraid .formbraid-calendar-disabled { @apply formbraid:text-muted-foreground formbraid:opacity-50; }
+
+.formbraid .formbraid-calendar-hidden { @apply formbraid:invisible; }
+
+.formbraid .formbraid-calendar-chevron { @apply formbraid:size-4; }
+
+.formbraid .formbraid-calendar-day_button { @apply formbraid:relative formbraid:isolate formbraid:z-10 formbraid:flex formbraid:aspect-square formbraid:size-auto formbraid:w-full formbraid:min-w-(--formbraid-cell-size) formbraid:flex-col formbraid:gap-1 formbraid:border-0 formbraid:leading-none formbraid:font-normal formbraid:group-data-[focused=true]/day:relative formbraid:group-data-[focused=true]/day:z-10 formbraid:group-data-[focused=true]/day:border-ring formbraid:group-data-[focused=true]/day:ring-[3px] formbraid:group-data-[focused=true]/day:ring-ring/50 formbraid:data-[selected-single=true]:bg-primary formbraid:data-[selected-single=true]:text-primary-foreground formbraid:dark:hover:text-foreground formbraid:[&>span]:text-xs formbraid:[&>span]:opacity-70; }

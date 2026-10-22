@@ -1,0 +1,10 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(formbraid);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(formbraid) source(none);
+@import "tw-animate-css";
+@import "./theme.css";
+@import "./ui.css";
+@import "./renderer.css";
+@import "./repeater.css";
+
+@custom-variant dark (&:where(.dark, .dark *));

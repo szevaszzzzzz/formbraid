@@ -11,7 +11,7 @@ export default defineConfig(({ command, isPreview }) => ({
     alias: command === 'serve' && !isPreview ? [
       { find: /^@formbraid\/core$/, replacement: source('core/src/index.ts') },
       { find: /^@formbraid\/renderer$/, replacement: source('renderer/src/index.ts') },
-      { find: /^@formbraid\/renderer\/styles\.css$/, replacement: source('renderer/src/styles.css') },
+      { find: /^@formbraid\/renderer\/styles\.css$/, replacement: source('renderer/src/style/index.css') },
       { find: /^@formbraid\/designer$/, replacement: source('designer/src/index.ts') },
       { find: /^@formbraid\/compat-v3$/, replacement: source('compat-v3/src/index.ts') },
     ] : [],

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { build } from 'vite';
@@ -7,6 +8,15 @@ import tailwindcss from '@tailwindcss/vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const packages = ['core', 'renderer', 'designer', 'compat-v3'];
+
+// 文件迁移后 tsc 不会删除旧声明；构建前清空全部产物，再强制生成当前源码的声明。
+for (const name of packages) {
+  await rm(resolve(root, 'packages', name, 'dist'), { recursive: true, force: true });
+}
+execFileSync(process.execPath, [
+  resolve(root, 'node_modules/typescript/bin/tsc'), '-b', '--force',
+  ...packages.map(name => resolve(root, 'packages', name)),
+], { cwd: root, stdio: 'inherit' });
 
 for (const name of packages) {
   const directory = resolve(root, 'packages', name);
@@ -23,7 +33,7 @@ for (const name of packages) {
       copyPublicDir: false,
       sourcemap: true,
       lib: {
-        entry: resolve(directory, name === 'renderer' ? 'src/style-entry.js' : 'src/index.ts'),
+        entry: resolve(directory, name === 'renderer' ? 'src/style/entry.js' : 'src/index.ts'),
         formats: ['es'],
         fileName: 'index',
         cssFileName: 'style',

@@ -1,0 +1,12 @@
+/* Repeater layout and field integration; generic Table / Card appearance stays in ui.css. */
+.formbraid .formbraid-repeater { min-width: 0; }
+.formbraid .formbraid-repeater-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.formbraid .formbraid-repeater-heading > .formbraid-muted { flex-shrink: 0; white-space: nowrap; }
+.formbraid .formbraid-repeater-label { font-weight: 500; }
+.formbraid .formbraid-row-actions { display: flex; align-items: center; gap: .25rem; }
+.formbraid .formbraid-repeater-cell { white-space: normal; vertical-align: top; }
+.formbraid .formbraid-repeater-cell:has(> .formbraid-field) { min-width: 12rem; }
+.formbraid .formbraid-repeater-cell > .formbraid-field { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.formbraid .formbraid-repeater-cell > .formbraid-field > .formbraid-field-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.formbraid .formbraid-repeater .formbraid-field-error > p { margin: 0; }
+.formbraid .formbraid-repeater:focus-visible { outline: 2px solid var(--formbraid-ring); outline-offset: 2px; }

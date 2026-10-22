@@ -1,0 +1,72 @@
+/* shadcn Neutral theme. Values are unchanged; variables are scoped and prefixed. */
+.formbraid {
+  --formbraid-radius: 0.625rem;
+  --formbraid-background: oklch(1 0 0);
+  --formbraid-foreground: oklch(0.145 0 0);
+  --formbraid-card: oklch(1 0 0);
+  --formbraid-card-foreground: oklch(0.145 0 0);
+  --formbraid-popover: oklch(1 0 0);
+  --formbraid-popover-foreground: oklch(0.145 0 0);
+  --formbraid-primary: oklch(0.205 0 0);
+  --formbraid-primary-foreground: oklch(0.985 0 0);
+  --formbraid-secondary: oklch(0.97 0 0);
+  --formbraid-secondary-foreground: oklch(0.205 0 0);
+  --formbraid-muted: oklch(0.97 0 0);
+  --formbraid-muted-foreground: oklch(0.556 0 0);
+  --formbraid-accent: oklch(0.97 0 0);
+  --formbraid-accent-foreground: oklch(0.205 0 0);
+  --formbraid-destructive: oklch(0.577 0.245 27.325);
+  --formbraid-border: oklch(0.922 0 0);
+  --formbraid-input: oklch(0.922 0 0);
+  --formbraid-ring: oklch(0.708 0 0);
+  --formbraid-radius-sm: calc(var(--formbraid-radius) * 0.6);
+  --formbraid-radius-md: calc(var(--formbraid-radius) * 0.8);
+  --formbraid-radius-lg: var(--formbraid-radius);
+  --formbraid-radius-xl: calc(var(--formbraid-radius) * 1.4);
+}
+
+.formbraid.dark, .dark .formbraid {
+  --formbraid-background: oklch(0.145 0 0);
+  --formbraid-foreground: oklch(0.985 0 0);
+  --formbraid-card: oklch(0.205 0 0);
+  --formbraid-card-foreground: oklch(0.985 0 0);
+  --formbraid-popover: oklch(0.205 0 0);
+  --formbraid-popover-foreground: oklch(0.985 0 0);
+  --formbraid-primary: oklch(0.922 0 0);
+  --formbraid-primary-foreground: oklch(0.205 0 0);
+  --formbraid-secondary: oklch(0.269 0 0);
+  --formbraid-secondary-foreground: oklch(0.985 0 0);
+  --formbraid-muted: oklch(0.269 0 0);
+  --formbraid-muted-foreground: oklch(0.708 0 0);
+  --formbraid-accent: oklch(0.269 0 0);
+  --formbraid-accent-foreground: oklch(0.985 0 0);
+  --formbraid-destructive: oklch(0.704 0.191 22.216);
+  --formbraid-border: oklch(1 0 0 / 10%);
+  --formbraid-input: oklch(1 0 0 / 15%);
+  --formbraid-ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --color-background: var(--formbraid-background);
+  --color-foreground: var(--formbraid-foreground);
+  --color-card: var(--formbraid-card);
+  --color-card-foreground: var(--formbraid-card-foreground);
+  --color-popover: var(--formbraid-popover);
+  --color-popover-foreground: var(--formbraid-popover-foreground);
+  --color-primary: var(--formbraid-primary);
+  --color-primary-foreground: var(--formbraid-primary-foreground);
+  --color-secondary: var(--formbraid-secondary);
+  --color-secondary-foreground: var(--formbraid-secondary-foreground);
+  --color-muted: var(--formbraid-muted);
+  --color-muted-foreground: var(--formbraid-muted-foreground);
+  --color-accent: var(--formbraid-accent);
+  --color-accent-foreground: var(--formbraid-accent-foreground);
+  --color-destructive: var(--formbraid-destructive);
+  --color-border: var(--formbraid-border);
+  --color-input: var(--formbraid-input);
+  --color-ring: var(--formbraid-ring);
+  --radius-sm: var(--formbraid-radius-sm);
+  --radius-md: var(--formbraid-radius-md);
+  --radius-lg: var(--formbraid-radius-lg);
+  --radius-xl: var(--formbraid-radius-xl);
+}

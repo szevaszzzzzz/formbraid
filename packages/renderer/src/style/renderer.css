@@ -1,0 +1,45 @@
+/* Components expect these browser defaults to be normalized. Keep the reset inside the library root. */
+.formbraid *, .formbraid *::before, .formbraid *::after { box-sizing: border-box; border: 0 solid; }
+.formbraid :where(button, input, textarea, select) { margin: 0; padding: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; }
+.formbraid :where(button, input[type="button"], input[type="reset"], input[type="submit"]) { appearance: button; }
+.formbraid ::placeholder { opacity: 1; }
+.formbraid svg { display: block; vertical-align: middle; }
+
+.formbraid { background: var(--formbraid-background); color: var(--formbraid-foreground); font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; font-size: 14px; line-height: 1.5; }
+.formbraid-renderer { min-width: 0; --formbraid-field-gap: 1.5rem; }
+
+/* FormBraid owns field layout; control appearance is maintained in ui.css. */
+.formbraid .formbraid-node-list { display: flex; flex-direction: column; gap: var(--formbraid-field-gap); min-width: 0; }
+.formbraid .formbraid-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); min-width: 0; }
+.formbraid .formbraid-grid-column { grid-column: span var(--formbraid-column-span, 24); min-width: 0; }
+.formbraid .formbraid-grid[data-device="mobile"] { grid-template-columns: minmax(0, 1fr); }
+.formbraid .formbraid-grid[data-device="mobile"] > .formbraid-grid-column { grid-column: 1 / -1; }
+.formbraid .formbraid-static-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.formbraid .formbraid-field { display: grid; grid-template-columns: var(--formbraid-label-width, 100px) minmax(0, 1fr); gap: .75rem; min-width: 0; }
+.formbraid .formbraid-field-label { padding-top: .375rem; overflow-wrap: anywhere; }
+.formbraid .formbraid-field[data-label-align="center"] > .formbraid-field-label { text-align: center; }
+.formbraid .formbraid-field[data-label-align="end"] > .formbraid-field-label { text-align: end; }
+.formbraid .formbraid-field[data-label-position="top"] { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.formbraid .formbraid-field[data-label-position="top"] > .formbraid-field-label { padding-top: 0; }
+.formbraid .formbraid-field-body { min-width: 0; }
+.formbraid .formbraid-required { color: var(--formbraid-destructive); }
+.formbraid .formbraid-field-help, .formbraid .formbraid-field-error { margin: .375rem 0 0; line-height: 1.5; }
+.formbraid .formbraid-muted { color: var(--formbraid-muted-foreground); }
+.formbraid .formbraid-control-row { display: flex; align-items: center; gap: .5rem; min-height: 2rem; }
+.formbraid .formbraid-control-row > .formbraid-select-trigger, .formbraid .formbraid-control-row > .formbraid-date-trigger { flex: 1; min-width: 0; }
+.formbraid .formbraid-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-height: 2rem; }
+.formbraid .formbraid-choices[data-orientation="vertical"] { flex-direction: column; align-items: flex-start; }
+.formbraid .formbraid-choice { display: inline-flex; align-items: center; gap: .5rem; }
+.formbraid .formbraid-choice:has([data-disabled]) { color: var(--formbraid-muted-foreground); }
+.formbraid .formbraid-date-trigger { justify-content: space-between; font-weight: 400; }
+.formbraid .formbraid-positioner { isolation: isolate; z-index: 50; }
+.formbraid .formbraid-calendar-popup { width: fit-content; padding: 0; }
+.formbraid .formbraid-empty-options { padding: .5rem; color: var(--formbraid-muted-foreground); }
+.formbraid .formbraid-readonly { min-height: 2rem; padding: .375rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.formbraid .formbraid-empty-form { padding: 1.25rem 0; margin: 0; color: var(--formbraid-muted-foreground); }
+.formbraid .formbraid-configuration-error { border: 1px solid var(--formbraid-destructive); border-radius: var(--formbraid-radius-lg); padding: 1rem; }
+.formbraid .formbraid-configuration-error p { margin: 0 0 .5rem; color: var(--formbraid-destructive); font-weight: 600; }
+.formbraid .formbraid-configuration-error ul { margin: 0; padding-inline-start: 1.25rem; }
+.formbraid .formbraid-configuration-error small { display: block; color: var(--formbraid-muted-foreground); }
+.formbraid[data-density="compact"] { --formbraid-field-gap: 1rem; }
+@media (prefers-reduced-motion: reduce) { .formbraid *, .formbraid *::before, .formbraid *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
