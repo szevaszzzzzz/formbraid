@@ -1,7 +1,8 @@
-import { copyJson, isObject } from './json';
-import type { DataPath, Diagnostic, JsonObject, JsonValue } from './types/data';
-import type { BuiltinComponent, NodeKind } from './types/nodes';
-import type { ParseSchemaOptions, Schema, SchemaExportResult, SchemaResult } from './types/schema';
+import { copyJson, isObject } from '../shared/json';
+import { isCalendarDate } from '../shared/calendar';
+import type { DataPath, Diagnostic, JsonObject, JsonValue } from '../types/data';
+import type { BuiltinComponent, NodeKind } from '../types/nodes';
+import type { ParseSchemaOptions, Schema, SchemaExportResult, SchemaResult } from '../types/schema';
 
 const builtinKinds: Record<BuiltinComponent, NodeKind> = {
   'text-input': 'field', 'text-area': 'field', 'number-input': 'field',
@@ -158,14 +159,7 @@ class SchemaChecker {
     }, ['items'], id);
   };
   private date: Check = (value, path, id) => {
-    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      const year = Number(value.slice(0, 4));
-      const month = Number(value.slice(5, 7));
-      const day = Number(value.slice(8));
-      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      if (year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1]!) return;
-    }
+    if (isCalendarDate(value)) return;
     this.error('schema.date', '应为 YYYY-MM-DD 格式的有效日历日期（0001 至 9999 年）。', path, id);
   };
 

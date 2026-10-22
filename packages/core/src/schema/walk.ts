@@ -1,5 +1,5 @@
-import type { SchemaNode } from './types/nodes';
-import type { Schema, WalkContext } from './types/schema';
+import type { SchemaNode } from '../types/nodes';
+import type { Schema, WalkContext } from '../types/schema';
 
 /** Depth-first, in document order. Call with a successfully parsed Schema. */
 export function walkSchema(schema: Schema, visit: (node: SchemaNode, context: WalkContext) => void): void {

@@ -1,4 +1,4 @@
-import type { DataPath, Diagnostic, JsonObject, JsonValue } from './types/data';
+import type { DataPath, Diagnostic, JsonObject, JsonValue } from '../types/data';
 
 export function isObject(value: JsonValue | undefined): value is JsonObject {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
