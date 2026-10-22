@@ -2,9 +2,9 @@
 
 简洁而不简单的 React 表单设计器与渲染器。以极致轻量化为方向，让使用方在接入、使用和维护上尽量没有负担。具体取舍见[项目方向](./docs/first-release.md#0-项目方向与取舍)，支持范围见[首版设计](./docs/first-release.md)，开发顺序见 [TODO 计划](./TODO.md)。
 
-当前已建立 Bun 工作区、四个包入口、类型检查、ESM / CSS 构建与示例入口；`core` 已实现原生协议类型、结构解析、遍历及 JSON 导入导出。值管理、填写校验、表单设计、渲染和 VForm 导入尚未实现；其余包仍只导出连通性占位 `PACKAGE_NAME`。所有包为 private，npm 命名空间与开源许可待确认。
+当前 `core` 已实现原生协议、JSON 存取、默认值、回填合并与基础校验；`renderer` 已实现八种基础字段、实例注册、栅格与分组布局、静态展示、单层子表单，以及 `getValues / setValues / validate / reset`。示例可操作填写、只读、回填、重置、行增删重排和 PC/H5 自适应布局。联动执行、设计器和 VForm 导入尚未实现；渲染器会明确拒绝非空联动规则，协议不接受嵌套子表单。设计器与兼容包仍只有连通性占位。所有包为 private，npm 命名空间与开源许可待确认。
 
-后续渲染器与设计器的通用 UI 组件采用 shadcn/ui（Base UI 版本），按需纳入 TypeScript / TSX 源码；当前尚未接入组件源码。技术选型与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
+渲染器按需适配 shadcn/ui 的 Base UI 组件源码，沿用官方 Base Nova 样式与 Neutral 主题的颜色、尺寸、圆角、间距及状态样式；只为 `formbraid` 样式隔离、实例内弹层和表单集成做必要调整。CSS 独立输出，无全局 Preflight。日期代码在实际渲染日期字段时加载。来源、固定版本与 MIT 许可见 [THIRD_PARTY_NOTICES](./packages/renderer/THIRD_PARTY_NOTICES)，技术与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
 
 ## 开发
 
@@ -40,24 +40,50 @@ formbraid/
 │     └─ src/                示例页面
 ├─ packages/
 │  ├─ core/                  协议、值与校验
+│  │  └─ src/
+│  │     ├─ index.ts         统一公开入口
+│  │     ├─ types/           按职责拆分的公开类型
+│  │     ├─ schema/          协议解析、导入导出与遍历
+│  │     ├─ values/          值上下文、路径、默认值与校验
+│  │     └─ shared/          共用的 JSON 与日历日期检查
 │  ├─ renderer/              React 渲染器、字段与样式
+│  │  └─ src/
+│  │     ├─ FormRenderer.tsx 公开组件与实例入口
+│  │     ├─ types/          字段定义、ref / 事件契约与内部实例类型
+│  │     ├─ state/          字段注册、实例组装、祖先状态与 RHF 值控制
+│  │     ├─ components/     递归布局、子表单界面、字段与错误包装
+│  │     ├─ fields/         字段适配与只读格式化，日期字段按需加载
+│  │     ├─ ui/             基础组件、日期选择界面与弹层容器上下文
+│  │     ├─ shared/         JSON 快照、比较与诊断构造
+│  │     └─ style/          库样式、构建桥接与 CSS 模块声明
+│  │        ├─ index.css    样式统一入口
+│  │        ├─ theme.css    Neutral 主题变量与 Tailwind 映射
+│  │        ├─ ui.css       按需纳入的 shadcn 默认样式
+│  │        ├─ renderer.css 根内归一化、字段与响应式布局
+│  │        ├─ repeater.css 子表单布局与字段集成
+│  │        ├─ entry.js     库构建的 JS / CSS 桥接入口
+│  │        └─ css-module.ts 生成 CSS 公开子路径的空模块声明
 │  ├─ designer/              可视化设计器
 │  └─ compat-v3/             可选 VForm 导入
 └─ scripts/
-   ├─ build-packages.mjs     四个库包的 Vite 构建配置与执行
+   ├─ build-packages.mjs     清理产物、生成声明与四包 Vite 构建
    ├─ check-boundaries.mjs   依赖边界检查
    └─ check-docs.mjs         文档校验
 ```
 
 每个库包都有自己的 `src/`、`package.json` 和 `tsconfig.json`，构建后生成各自的 `dist/`。这是一个 Bun workspace：同一仓库内管理一个示例应用和四个可独立消费的包，共用依赖安装和检查入口。
 
+日期选择界面位于 `renderer/src/ui/date-picker.tsx`，接收 `Date / undefined`，负责弹层、日历和清空交互；`fields/date-field.tsx` 将其连接到表单字段协议，处理 `YYYY-MM-DD / null` 转换、字段属性、事件与无障碍关联。日期字段保留独立的懒加载入口。
+
+`state/field-registry.ts` 检查渲染定义与声明式属性描述；`state/instance.ts` 组装已解析协议、值上下文和字段索引；`state/form-values.ts` 在业务路径与 RHF 内部安全名称间转换，按稳定行 ID 映射子表单字段；`state/repeater-values.ts` 处理行增删重排与默认值，`state/errors.ts` 使用节点 ID 和完整路径区分各行错误。只读文案位于 `fields/display-value.ts`，接收字段节点和值，不读取实例。`shared/` 只保留跨职责使用的 JSON 与诊断函数。`ui/portal-container.ts` 负责实例内弹层容器，主题样式统一由 `style/` 管理。
+
 `renderer` 按功能命名，与 `designer` 对应；其 npm 包名为 `@formbraid/renderer`，表示面向 React 的渲染器。目录名用于仓库导航，宿主的导入路径由包内 `package.json` 的 `name` 与 `exports` 决定。
 
-后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前已验证工程骨架的打包消费并实现核心协议，发布前仍需完成表单功能、设计器的样式与独立消费验证，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
+后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前已验证核心与渲染器的真实压缩包独立消费，发布前仍需完成联动、设计器和兼容能力，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
 
 ## 核心协议
 
-协议类型位于 `packages/core/src/types/`，按数据基础、显示配置、组件配置、节点、规则和协议接口拆分。类型与运行函数统一从 `@formbraid/core` 导入；包内直接引用对应的类型文件。
+公开类型位于 `packages/core/src/types/`，按数据基础、显示配置、组件配置、节点、规则、协议接口和值处理接口拆分。运行时代码按职责放在 `schema/`、`values/` 与 `shared/`；包外统一从 `@formbraid/core` 导入，包内直接引用具体文件。
 
 当前可调用 `parseSchema / importSchema / exportSchema / walkSchema`，接口、内置配置与边界见[原生协议 API](./docs/first-release.md#原生协议-api已实现)。以下示例只解析和导出协议：
 
@@ -83,7 +109,99 @@ if (result.schema === null) {
 }
 ```
 
-成功解析的 Schema 与输入隔离，扩展数据原样保留；非法版本、组件、容器层级、重复 ID、绑定冲突及联动声明返回可定位诊断。追加字段标识需通过本次调用的 `options.customFields` 显式声明；这些入口尚不提供填写、默认值补全或联动执行能力。
+成功解析的 Schema 与输入隔离，扩展数据原样保留；非法版本、组件、容器层级、重复 ID、绑定冲突及联动声明返回可定位诊断。追加字段标识需通过本次调用的 `options.customFields` 显式声明；协议存取只检查声明，业务值交给下面的值处理入口。
+
+## 值与基础校验
+
+`createValueContext` 保存已解析协议和重置基线，当前填写值由调用方持有。以下示例可直接使用，无需 React：
+
+```ts
+import { createValueContext } from '@formbraid/core';
+
+const result = createValueContext({
+  format: 'formbraid',
+  schemaVersion: '1.0.0',
+  nodes: [{
+    id: 'name_field', kind: 'field', component: 'text-input',
+    binding: { path: ['name'] }, validation: { required: true },
+  }],
+});
+
+if (result.context === null) {
+  console.error(result.errors);
+} else {
+  const context = result.context;
+  const initial = context.getInitialValues(); // { name: '' }
+  const merged = context.mergeValues(initial, { name: '张三' });
+  if (merged.values !== null) {
+    const checked = context.validateValues(merged.values);
+    if (checked.valid) console.log(checked.values); // { name: '张三' }
+  }
+  console.log(context.getInitialValues()); // 仍为 { name: '' }，可用于重置
+}
+```
+
+初始化只补缺失键，保留显式空值；回填合并对象、替换数组，失败返回 `values: null`，不改输入或重置基线。回填检查基础类型与自定义值合法性，必填、长度、数值范围和邮箱 / URL 格式在 `validateValues` 时检查。所有返回值均为独立快照。
+
+追加字段通过本次创建的 `options.fields` 提供默认值与同步校验。core 校验使用 Schema 的基础显隐和指定终端，不执行联动规则；完整签名与边界见[值与校验 API](./docs/first-release.md#值与校验-api已实现)。渲染器复用这些能力，将当前填写值统一保存在 React Hook Form 中。
+
+## React 最小接入
+
+包尚未发布到 npm，以下示例适用于工作区或本地压缩包消费。宿主已有 React 时，只需组件、Schema 和一次 CSS 导入：
+
+```tsx
+import { useRef } from 'react';
+import { FormRenderer } from '@formbraid/renderer';
+import type { FormRendererHandle } from '@formbraid/renderer';
+import type { Schema } from '@formbraid/core';
+import '@formbraid/renderer/styles.css';
+
+const schema: Schema = {
+  format: 'formbraid', schemaVersion: '1.0.0',
+  nodes: [{
+    id: 'name', kind: 'field', component: 'text-input',
+    binding: { path: ['name'] }, label: { text: '姓名' },
+    validation: { required: true },
+  }],
+};
+
+export function Example() {
+  const form = useRef<FormRendererHandle>(null);
+  return <>
+    <FormRenderer ref={form} schema={schema} />
+    <button type="button" onClick={async () => {
+      const result = await form.current?.validate();
+      if (result?.valid) console.log(result.values);
+    }}>校验并读取</button>
+  </>;
+}
+```
+
+`getValues()` 同步读取快照；`setValues(partialValues)` 同步返回 `{ok, errors}`；`validate()` 返回 Promise，失败 `values: null`；`reset()` 恢复初始基线。异步数据通过 `setValues` 回填。Schema、字段定义与 `initialValues` 仅在首次挂载读取，切换表单使用新的 React `key`；`mode / device / onValuesChange` 可随渲染更新。
+
+`mode="readOnly"` 展示内置字段的文本值；`device="auto"` 默认按容器宽度 768px 切换，可在 Schema 中配置断点。追加字段通过 `fields` 注册，需遵守传入的只读与禁用状态。非法配置显示诊断且 ref 为 `null`，非空联动规则暂不接受。完整契约见[React 渲染接口](./docs/first-release.md#react-渲染接口已实现)。
+
+布局直接声明在 Schema 的 `nodes / children` 中：`grid` 使用 24 列，`grid-column.props.span` 默认 24，移动端改为单列；`card` 提供分组标题与描述，`text / divider` 提供纯文本与分隔线。布局不增加业务值层级，祖先的隐藏、只读与禁用向下生效。字段注册与嵌套布局见[示例定义](./apps/demo/src/examples.tsx)，示例站的“布局与自适应”可在宽窄容器下操作同一份业务数据。
+
+`repeater` 绑定对象数组，子节点字段路径相对于每一行；新增、删除和上下移动通过界面操作，PC 使用表格，H5 使用行卡片。默认创建一行，已有 `[]` 保持为空；`props.initialRowCount / maxRows / addLabel` 控制初始行数、上限和新增文案。新行独立复制字段默认值，回填数组整体替换且不补行内缺失字段。普通编辑和重排保留内部行 ID，显式回填数组及重置重建 ID；内部 ID 不进入业务值。叶子编辑事件包含当前数字行下标，行结构变化报告数组绑定路径。祖先只读隐藏行操作，禁用保留禁用按钮，合法回填仍可执行；详见示例站“子表单”。
+
+### 独立消费与体积基线
+
+验证于 2026-10-22，以下为单层子表单实现后的最新基线：先构建库，在 core / renderer 包目录分别执行 `bun pm pack`，将真实 tarball 离线安装到仓库外 React 工程。未发布的 core 使用宿主的本地 tarball override 解析 renderer 的同版本依赖；没有工作区链接、源码 alias、Tailwind 或额外 CSS 模块声明。严格类型检查（含 CSS 副作用导入）、生产构建、子表单增删重排、逐行校验、回填重置、宽窄容器、样式隔离和日期分块的浏览器检查均通过。
+
+固定表单包含姓名、年龄、城市下拉和提醒开关；同一生产构建增加一个日期字段进行比较。Bun 1.4.3、Node.js 24.22.0、Vite 8.3.4，目标 ES2022，生产压缩；React / React DOM / Scheduler 单列。下表单位为十进制 kB，gzip 使用 Node zlib level 9，多个文件分别压缩后求和，不含 HTML、源码映射和开发服务资源。
+
+| 资源 | minified kB | gzip kB | 加载时机 |
+|---|---:|---:|---|
+| 表单、core、运行依赖与最小宿主代码（含共享运行码） | 258.81 | 87.11 | 初始 |
+| React / React DOM / Scheduler | 218.76 | 67.39 | 初始 |
+| 基础表单 JS 合计 | 477.57 | 154.49 | 初始 |
+| 库 CSS | 74.49 | 7.74 | 初始共享入口 |
+| 日期 JS 增量 | 101.39 | 31.39 | 实际渲染日期字段时 |
+
+浏览器请求确认，基础表单不加载日期块；加入日期字段后仅增加该 JS 块，CSS 共用入口。独立安装包含 42 个包（含验证用 Vite / TypeScript 开发依赖）；renderer 仍有 6 项直接运行依赖，React / React DOM 为 peer，布局和子表单没有新增依赖。Lucide 提供官方图标，`tw-animate-css` 仅作为工作区构建依赖，不要求宿主安装。日期依赖随包安装，运行代码按需加载；非日期内置字段、布局与子表单当前静态接入。
+
+对齐官方样式后的基线为基础 JS gzip 151.14 kB、CSS gzip 6.84 kB；布局阶段升至 151.92 / 7.39 kB，目录整理后为 151.93 / 7.39 kB。单层子表单阶段升至 154.49 / 7.74 kB，较上次分别增加约 2.56 / 0.35 kB，来自行数据映射、行操作、逐行错误 / 焦点处理、表格与卡片界面及样式；日期块 gzip 仍为 31.39 kB。宿主与分块组织也可能带来少量差异。此处记录实际成本，不代表已达成最终体积预算；填报产物与依赖树均不含设计器、兼容模块、拖拽或 Zustand。
 
 ## Vite 配置与构建流程
 
@@ -97,7 +215,7 @@ Vite 支持通过 JavaScript 调用 `build({...})` 传入配置。库构建脚�
 flowchart TB
     Dev["bun run dev"] --> DemoDev["demo: vite<br/>apps/demo/vite.config.ts"]
     DemoDev --> Source["开发 alias 读取<br/>packages/*/src 与 React 样式源码"]
-    Build["bun run build"] --> Libraries["build:packages<br/>tsc -b + scripts/build-packages.mjs"]
+    Build["bun run build"] --> Libraries["build:packages<br/>scripts/build-packages.mjs<br/>清理 dist → tsc -b --force → Vite"]
     Libraries --> PackageDist["packages/*/dist<br/>类型声明 / ESM / CSS"]
     PackageDist --> DemoBuild["build:demo<br/>tsc -b + vite build<br/>apps/demo/vite.config.ts"]
     DemoBuild --> SiteDist["apps/demo/dist<br/>可部署的静态示例站"]
@@ -107,7 +225,9 @@ flowchart TB
 
 仅示例站开发服务通过精确 alias 直接读取包源码，修改后由 Vite 热更新，无需先构建四个库。包的公开入口始终指向 `dist`；`bun run build` 先生成库产物，再由示例站消费它们，生产预览读取已构建的静态站点。
 
-TypeScript CLI 负责类型检查与 `.d.ts` 声明生成，Vite 负责 JavaScript 和 CSS 构建。渲染器由 `src/style-entry.js` 引入样式参与 Vite 构建，公开类型从 `src/index.ts` 生成；宿主引入 `@formbraid/renderer/styles.css`，无需配置 Tailwind。
+TypeScript CLI 负责类型检查与 `.d.ts` 声明生成，Vite 负责 JavaScript 和 CSS 构建。`build-packages.mjs` 先清空四个库的整个 `dist/`，再调用 `tsc -b --force` 生成声明，最后逐包执行 Vite 构建；强制生成避免增量缓存误判产物仍存在，完整清理同时移除迁移前的旧声明、旧目录和旧动态分块。日常 `bun run check` 继续使用增量类型检查。
+
+渲染器的 `src/style/entry.js` 引入 `style/index.css` 并转发公开 JS 入口，公开类型从 `src/index.ts` 生成；`style/css-module.ts` 为 CSS 子路径生成不包含运行时导入的空模块声明。公开映射仍是 `@formbraid/renderer/styles.css`，分别指向 `dist/style.css` 与 `dist/style/css-module.d.ts`；宿主无需配置 Tailwind 或补充类型声明。
 
 | 要修改什么 | 对应配置 |
 |---|---|

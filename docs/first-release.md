@@ -20,7 +20,7 @@
 |---|---|
 | 字段 | 单行、多行、数字、单选、多选、下拉、开关、日期 |
 | 布局 | 单列、栅格、分组、静态文本、分隔线 |
-| 子表单 | 单层对象数组；新增、删除、默认行、最大行数；PC 表格、H5 卡片 |
+| 子表单 | 单层对象数组；新增、删除、重排、默认行、最大行数；PC 表格、H5 卡片 |
 | 设计器 | PC 添加、拖拽排序、属性编辑、复制删除、撤销重做、预览、JSON 存取 |
 | 渲染器 | PC/H5 自适应、填写、只读、初始值、回填、重置 |
 | 校验与联动 | 必填、长度、数值范围、常用格式；根字段触发显隐、必填、只读 |
@@ -46,30 +46,34 @@ PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主
 
 ### 技术栈图
 
-下图按职责展示技术选型。工程工具和 React / Base UI 示例已接通；后续通用 UI 组件采用 shadcn/ui（Base UI 版本），组件源码尚待接入。表单状态、校验、拖拽与日期能力的依赖已安装，正式表单功能仍待实现。
+下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局与单层子表单已接通；通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。联动执行与设计器仍待后续阶段。
 
 ```mermaid
 flowchart TB
     Tools["工程基础（已接通）<br/>Bun workspaces：依赖安装与脚本<br/>Node.js：工具运行时"]
     Build["开发与编译（已接通）<br/>Vite：开发服务 / JavaScript 与 CSS<br/>TypeScript CLI：类型检查 / 声明生成"]
-    UI["界面基础<br/>React / React DOM / Base UI（示例已接通）<br/>shadcn/ui：组件源码（待接入）<br/>Tailwind CSS / CSS Variables"]
-    Fill["填报与校验（待实现）<br/>React Hook Form<br/>Valibot / RHF Resolver"]
+    UI["界面基础（已接通）<br/>React / React DOM / Base UI<br/>shadcn/ui：按需适配组件源码<br/>独立 CSS / CSS Variables"]
+    Fill["基础填报与校验（已实现）<br/>React Hook Form 保存当前值<br/>core / Valibot 执行校验"]
     Editing["设计器（待实现）<br/>Zustand / dnd kit"]
-    Dates["日期字段（待实现）<br/>DayPicker / date-fns"]
+    Dates["日期字段（已实现）<br/>DayPicker / date-fns<br/>按需加载"]
     Tools --> Build
     Build --> UI
-    UI -.-> Fill
+    UI --> Fill
     UI -.-> Editing
-    UI -.-> Dates
+    UI --> Dates
 ```
 
-技术栈图中的连线表示工具或能力的支撑关系。当前 `check` 执行类型、依赖边界和文档检查；Playwright 已用于临时工程验证，Vitest / Testing Library 的正式表单用例待功能实现后执行。源码开发、库构建与示例站构建的具体配置见 [README 的构建流程](../README.md#vite-配置与构建流程)。
+技术栈图中的连线表示工具或能力的支撑关系。当前 `check` 执行类型、依赖边界和文档检查；Playwright 已验证最小填报闭环、真实压缩包消费与桌面 / 移动交互。临时用例执行后删除，验证结论保留在 TODO。源码开发、库构建与示例站构建的具体配置见 [README 的构建流程](../README.md#vite-配置与构建流程)。
 
 工具和依赖版本以各工作区 `package.json`、[锁文件](../bun.lock)为准。
 
-渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。shadcn/ui 提供按钮、输入、选择、对话框等基础界面组件；Schema、字段注册、值控制与设计状态由 FormBraid 实现。当前示例直接使用 Base UI，尚未引入 shadcn/ui 组件源码。
+渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。来源、固定提交和许可随 [THIRD_PARTY_NOTICES](../packages/renderer/THIRD_PARTY_NOTICES) 一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
 
-接入组件时统一适配 `formbraid` 类名前缀、主题变量与弹层容器，随库构建输出 CSS，宿主无需配置 Tailwind 或运行 shadcn CLI。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
+接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与 Neutral 主题。颜色、宽高、内外边距、圆角、焦点和禁用等状态样式沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
+
+库样式统一放在 `renderer/src/style/`：`index.css` 仅负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`entry.js` 桥接库 JS 与 CSS 构建，`css-module.ts` 生成 CSS 公开子路径所需的空模块声明。随库构建输出 CSS，宿主仍从 `@formbraid/renderer/styles.css` 导入，无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
+
+`ui/` 维护基础组件与 `portal-container.ts` 弹层容器上下文，不读取 Schema 或表单实例；`fields/` 负责字段适配及只读格式化；`state/` 负责字段注册、实例组装、祖先状态与 RHF 值映射和控制；跨职责使用的 JSON / 诊断函数放在 `shared/`。按职责归类，不为文件数量或行数机械拆分模块。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
 
 依赖选型随实际功能与成本复核，清理未使用或职责重复的依赖。通用 UI 按组件使用其公开入口；日期等较重能力若增加普通表单成本，应调整导入或加载方式，并保持默认接入简单。库构建外置依赖只是交付方式，验收仍计入宿主最终加载的依赖代码与 CSS。
 
@@ -96,7 +100,7 @@ flowchart TB
     Compat --> Core
 ```
 
-示例站同时消费四个包，用于联调和展示。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
+示例工作区声明四包依赖，当前页面演示 core 与 renderer；设计器和兼容包仍为骨架。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
 
 | 包 | 职责与依赖 |
 |---|---|
@@ -111,7 +115,7 @@ flowchart TB
 
 `FormDesigner`、`FormRenderer` 均接受可选 `fields: FieldDefinition[]`，默认为 `[]`。内置与追加字段使用同一契约；追加字段使用 `namespace:name` 标识，按实例注册，重名报错，不覆盖内置定义、不修改全局状态。仅支持 `kind: "field"` 的叶子字段。
 
-`FieldDefinition` 由 `@formbraid/renderer` 导出：
+`FieldDefinition` 已由 `@formbraid/renderer` 导出，默认组件类型仅允许追加字段标识；包内的内置定义使用同一契约：
 
 | 属性 | 约定 |
 |---|---|
@@ -123,9 +127,9 @@ flowchart TB
 | `validate` | 可选，`validate(value, props)` 同步返回错误文案或 `undefined`；只约束值合法性 |
 | `properties` | 可选，纯数据属性编辑描述 |
 
-`render` 接收 `value / onChange / onBlur / inputRef / readOnly / disabled / error / props`。`onChange` 接收下一个 JSON 值；`inputRef` 为可聚焦控件或 `null` 的引用回调；`error` 为首条错误或 `undefined`。渲染器统一提供标签、帮助和错误包装，字段遵守只读、禁用、键盘与焦点约定。
+`render` 接收 `value / onChange / onBlur / inputRef / readOnly / disabled / error / props`，以及 `id / required / labelledBy / describedBy / choices`。`onChange` 接收下一个 JSON 值；`inputRef` 接收可聚焦 HTMLElement 或 `null`；`error` 为首条 Diagnostic 或 `undefined`。控件应使用传入的 ID、标签和描述关联，遵守只读、禁用、键盘与焦点约定。渲染器统一提供标签、帮助和错误包装，并向渲染函数传递独立数据副本；控件渲染异常转为字段诊断并阻止校验成功。
 
-`properties` 为 `{key, label, control, options?}` 数组。`control` 支持 `text / number / boolean / select`，选择项为静态 `{label, value}`；`key` 对应 `props` 的直接属性，不解析脚本或嵌套路径。未声明编辑描述的配置可由宿主提供 JSON `props`。
+`properties` 为只读 `{key, label, control, options?}` 数组。`control` 支持 `text / number / boolean / select`，select 必须提供静态 `{label, value}` 选择项，其余控件不声明 options；值仅接受 JSON 基础类型。`key` 对应 `props` 的直接属性，不解析脚本或嵌套路径。当前检查并保留描述，属性编辑界面随设计器实现；未声明编辑描述的配置可由宿主提供 JSON `props`。
 
 设计器将描述映射为控件；运行入口不导入属性编辑器。核心只消费纯数据与框架无关的同步校验能力，不依赖 React 字段定义。字段函数、注册状态和自定义属性编辑器不进入 Schema；自定义容器、通用 codec 和插件生命周期延后。
 
@@ -149,6 +153,8 @@ ID 全表唯一，`kind` 与组件角色一致。`grid` 只容纳 `grid-column`�
 绑定路径必须是非空字符串数组，各段不能为空；Schema 路径不含数组下标。字段和子表单必须声明 `binding`，布局和展示节点不能声明 `binding / initialValue / choices / validation`。布局和子表单必须声明 `children`（可为空数组）；字段和展示节点连空 `children` 也不能声明。`grid-column` 只能直接位于 `grid` 内。不同子表单的行作用域可使用相同路径，根作用域的子表单绑定本身仍参与路径冲突检查。
 
 `state` 默认 `{visible: true, readOnly: false, disabled: false}`；`label.text` 保存文本，标签位置、对齐、宽度继承 `settings.label`，默认 start / start / 100px；密度默认 comfortable，`view.devices` 默认 desktop/mobile，`settings.responsive.mobileBreakpoint` 默认 768px。
+
+布局的隐藏、只读和禁用向下生效，子节点不能用 `true` 可见或 `false` 只读 / 禁用解除祖先约束；有效终端为节点与全部祖先 `view.devices` 的交集。全表只读始终优先。状态不改写 Schema、默认值或当前填写值。
 
 Schema 只保存 JSON 声明，填报值单独存储，错误、选中和子表单行 ID 属于实例状态；值与配置不含 `Date / File / undefined / NaN` 或函数。首版无通用 `dataSources / events`、codec 或业务档案。
 
@@ -186,7 +192,7 @@ Schema 只保存 JSON 声明，填报值单独存储，错误、选中和子表�
 | 多选、子表单 | `minLength / maxLength` | 数组项数，为非负整数 |
 | 追加叶子字段 | 上述通用属性 | 按实际值类型应用；还可由字段定义提供同步校验 |
 
-同一声明中下限不得超过上限。解析器检查声明及节点初始值的基础类型，子表单初始值检查为对象数组；行内业务值补全、必填、长度、范围、格式及自定义函数的实际校验属于后续值与校验阶段。日期边界、输入步长等组件属性的交互行为也随渲染器实现。
+同一声明中下限不得超过上限。解析器检查声明及节点初始值的基础类型，子表单初始值检查为对象数组；行内业务值补全、必填、长度、范围、格式及自定义函数的实际校验由值与校验 API 执行。日期边界、输入步长等组件属性的交互行为随渲染器实现。
 
 ```json
 {
@@ -209,7 +215,11 @@ Schema 只保存 JSON 声明，填报值单独存储，错误、选中和子表�
 
 初始化依次使用已有值 → 节点 `initialValue` → `FieldDefinition.defaultValue`，注册默认值包含内置类型空值。只补缺失键，保留显式 `0 / false / "" / null / []`；隐藏、只读和禁用不清值。
 
+内置默认值：单行、多行为 `""`，数字、单选、下拉和日期为 `null`，开关为 `false`，多选为 `[]`。路径中间层可缺失并补为对象；已有 `null`、数组或其他非对象中间值报错，不将其覆盖。
+
 子表单仅缺少键时按显式初始数组或 `props.initialRowCount` 创建行，已有 `[]` 保持为空。初始行数默认 1，`maxRows` 省略为不限、显式 0 为不允许行；两者须为非负安全整数，初始行数超过上限报错。显式 `initialValue` 数组（包括 `[]`）优先于 `initialRowCount`，解析时用其长度检查上限；否则使用声明的初始行数或默认 1。内部行 ID 不进入业务值。
+
+初始化时逐行补齐缺失字段，每个默认值独立复制。一次创建按行数配置自动生成的行合计最多 10,000 行，超过返回诊断；显式提供的行数组不占用此生成额度，仍须遵守 `maxRows`。`maxRows` 是结构上限，在初始化、回填和校验中始终检查，包括隐藏的子表单。
 
 `format` 固定为 `formbraid`，首版 `schemaVersion` 为 `1.0.0`，与包版本独立。只接受明确支持的版本；新增可选能力使用次版本，改变已有属性、类型或语义使用主版本并提供显式迁移；旧库不猜测未来版本。`extensions` 省略时按空对象处理，未知命名空间在原生存取和编辑中原样保留，不执行规则或进入提交值，也不能将不支持的旧业务配置移入其中来宣称兼容。
 
@@ -250,27 +260,68 @@ Schema 只保存 JSON 声明，填报值单独存储，错误、选中和子表�
 
 ## 5. 接入接口
 
+### 值与校验 API（已实现）
+
+`@formbraid/core` 导出 `createValueContext(schema, initialValues?, options?)`。先检查协议、字段定义和初始业务值，再补默认值并建立固定重置基线；成功返回 `{context, errors: []}`，失败返回 `{context: null, errors}`。初始值默认 `{}`，必须为 JSON 对象，仅接受 Schema 绑定的业务路径，不接收元数据或未绑定业务键。
+
+| context 方法 | 行为 |
+|---|---|
+| `getInitialValues()` | 返回初始化值与默认值合成的独立基线快照，每次复制 |
+| `mergeValues(currentValues, partialValues)` | 同步返回 `{values, errors}`；对象递归合并、数组整体替换，失败 `values: null`；两份输入均不修改 |
+| `validateValues(values, options?)` | 同步返回 `{valid, values, errors}`；成功返回校验所用快照，失败 `valid: false, values: null` |
+
+context 不保存当前填写状态，调用方将当前值传给合并或校验方法；React 填报以 React Hook Form 为唯一值来源。修改输入 Schema、注册的默认数据、初始值或返回快照都不会改变内部协议与基线。
+
+初始化及回填只执行 JSON 合法性、绑定路径、基础类型、子表单行数上限和自定义合法性检查，不执行必填、长度、数值范围或格式规则。回填在副本上合并并检查完整结果，任何错误均不返回合并值；不会再次补默认值，替换数组中的新行也不会自动补齐字段。回填不改变基线；缺失字段留给后续填写校验处理。
+
+`options.fields` 为可选的只读 `ValueFieldDefinition[]`，默认 `[]`。每项提供 `component / defaultValue` 和可选 `defaultProps / validate`，不包含 React 类型；命名与重复检查沿用追加字段约定，注册仅作用于本次创建。默认值必须为合法 JSON，属性默认值必须为 JSON 对象。同步校验函数接收值副本与合并后的属性副本，节点属性优先于注册默认属性；返回非空错误文案或 `undefined`，异常与非法返回值转为诊断。隐藏字段仍执行此合法性检查；缺失值不调用自定义函数，通用必填规则负责检查缺失。
+
+`validateValues` 的选项仅支持 `{device?: 'desktop' / 'mobile'}`，默认 desktop。填写规则根据节点、祖先的基础 `state.visible` 与 `view.devices` 决定是否执行；只读、禁用继续参与。联动 `rules` 的运行状态计算尚未实现，当前不会改变校验规则或显隐。
+
+必填空值为缺失、`null / "" / []`，`0 / false` 不为空。字符串长度按 Unicode 码点、数组长度按项数计算；显式 `minLength` 会检查空字符串或空数组，缺失及 `null` 在非必填时跳过填写约束。数值上下限包含边界；非空字符串的 `email / url` 格式由 Valibot 检查，URL 要求绝对地址，空字符串由必填或长度规则处理。日期基础类型要求真实的 `YYYY-MM-DD` 日历日期，不转换时区或隐式转型。
+
+值输入使用与协议相同的严格 JSON 检查与深度边界；默认值合成、合并后的结果也重新检查。诊断路径为包含字面量字符串段和行下标的完整业务路径，注册及选项错误位于 `['options', ...]`；能定位字段或子表单时提供 `nodeId`。
+
+### React 渲染接口（已实现）
+
+当前 `FormRenderer` 支持八种基础字段、实例级追加叶子字段、`grid / grid-column / card / text / divider`，以及单层 `repeater`。布局可嵌套且不创建业务作用域；子表单字段路径相对于每行对象。Schema 中出现非空 rules 时，显示完整路径的配置诊断，ref 为 null；非法 Schema（含嵌套子表单）、注册和初始业务值同样拒绝加载。根节点可附加 `className / style` 以适配宿主主题。
+
+桌面栅格使用 24 列，列宽遵守 `props.span`，省略时为 24；间隔默认 16px，显式 0 保留。移动端将每个栅格改为单列，所有列依文档顺序纵向排列，包括嵌套栅格。默认依据渲染器容器宽度而非视口宽度切换；宽度小于断点时为 mobile，等于断点时为 desktop，指定 `device` 可覆盖自动测量。切换时保留字段值，仅状态变化不触发值事件。
+
+分组沿用 shadcn Card 默认样式，标题和描述与分组建立无障碍关联；`text`、分组标题 / 描述和分隔线文案均为纯文本，不解析 HTML。仅含展示节点或空布局的表单可正常加载，不误报空白表单。
+
+子表单桌面使用 shadcn Table，每个有效可见的直接子节点占一列，嵌套布局在单元格内保留结构；宽表在自身容器内横向滚动。移动端使用每行一个 Card，按文档顺序展示子节点。上下移动、删除及新增按钮均可键盘操作，每行字段关联字段标签和当前行号。全表或祖先只读时隐藏行操作，禁用时保留禁用按钮与字段；隐藏不删除值。
+
+新增行独立复制行字段默认值，检查合法性后原子写入，失败保留原行及 ID 并报告未来行的业务路径；所有行均可删除，不保护默认行。`props.maxRows` 达到上限后禁止新增，显式 0 配合空初始行可禁止所有行；填写约束 `validation.minLength / maxLength` 在校验时检查。行顺序与字段值均保存在 RHF，内部字段名称使用稳定行 ID，重排不交换控件身份。普通编辑和重排保留 ID，显式数组回填及重置重建 ID，删除后不复用；业务中的 `id` 等键不作为内部 ID，不受行操作改写。
+
 | 入口 | 契约 |
 |---|---|
-| `FormDesigner` | `schema / onSchemaChange`，可选 `fields` |
 | `FormRenderer` | `schema`，可选 `initialValues / mode / device / onValuesChange / fields` |
 | `getValues()` | 同步返回独立业务值快照 |
 | `setValues(partialValues)` | 同步返回 `{ok, errors}`，合并对象、替换显式数组，保留空值 |
 | `validate()` | Promise 返回 `{valid, values, errors}`；成功为独立快照和空错误数组，失败 `values: null` |
-| `reset()` | 恢复初始值与默认值合成的基线，清理错误并重算联动 |
-| `importVForm(json)` | 返回 `{schema, diagnostics}`；有错误时 `schema: null` |
+| `reset()` | 恢复初始值与默认值合成的基线，清理填写错误并重建行 ID；仍挂载的根控件渲染故障需修复后重建实例 |
 
-宿主通过 React ref 调用四个控制方法。`mode` 为 `edit / readOnly`，`device` 为 `auto / desktop / mobile`。
+宿主通过 `FormRendererHandle` 类型的 React ref 调用四个控制方法。`mode` 为 `edit / readOnly`，默认 edit；`device` 为 `auto / desktop / mobile`，默认 auto，以容器宽度和 Schema 断点决定终端。内置字段只读时显示文本，自定义字段接收 readOnly 并负责自身呈现。控件失焦检查当前行的本字段；调用 validate 时按文档和行顺序将焦点移到首个可聚焦错误字段，空数组的必填 / 长度错误定位到子表单分组，之后的值变化会重新检查填写错误。错误用节点 ID 与完整业务路径区分各行，重排和删除会重新定位或清理。
 
-回填先校验全部补丁路径及合并结果的基础类型，再原子写入。无法定位或类型非法时 `ok: false`、原值全部不变；成功 `ok: true, errors: []`。回填不因其他字段未填而失败，不重用默认值或修改重置基线；必填、长度等填写规则留给 `validate()`。
+回填先校验全部补丁路径及合并结果的基础类型，再原子写入。无法定位、类型非法或超过行数上限时 `ok: false`，原值和内部行 ID 全部不变；成功 `ok: true, errors: []`。回填不因其他字段未填而失败，不重用默认值或修改重置基线；必填、长度等填写规则留给 `validate()`。
 
-`initialValues` 仅用于首次初始化，后续变更不覆盖输入，异步数据使用 `setValues`。替换子表单数组重建行 ID，普通编辑与重排保持 ID，删除后不复用；切换表单由宿主重建实例。
+`schema / fields / initialValues` 仅用于首次初始化，后续变更不覆盖实例，异步数据使用 `setValues`；切换表单由宿主更换 React key 重建实例。`mode / device / onValuesChange` 使用最新属性。当前值始终保存在 RHF，使用内部安全名称映射字面量业务路径；对象值在 RHF 内使用无原型副本，避免其克隆过程改变 `__proto__` 等合法 JSON 键。对外只返回独立业务值快照，不暴露内部名称。
 
-`onValuesChange` 唯一载荷为 `{values, changedPaths, origin}`：独立值快照、完整业务路径数组的列表、`user / hydrate / reset` 来源。路径段可含字符串或行下标；初始化、值未变化和仅状态变化不发事件。
+`onValuesChange` 唯一载荷为 `{values, changedPaths, origin}`：独立值快照、完整业务路径数组的列表、`user / hydrate / reset` 来源。根字段编辑报告 binding.path，行内字段编辑报告包含当前数字行下标的完整路径；行新增、删除、重排和显式数组回填 / 重置报告子表单绑定路径。一次操作的多个变化路径按 Schema 深度优先的文档顺序排列。初始化、业务值无变化的操作及仅状态变化不发事件；即使数组业务值相同，显式数组回填仍重建行 ID。
+
+日期字段使用本地日历日期格式化为 YYYY-MM-DD，不执行 UTC 转换；选择界面遵守 props.min / max。日期块在字段实际渲染时加载，基础表单不请求 DayPicker / date-fns 代码。主题与弹层位于实例根内，CSS 限定在 formbraid 范围；CSS 子路径有独立空模块类型声明，无需宿主配置 Tailwind 或补充样式模块声明。
 
 类型检查始终生效，自定义字段先检查 JSON 合法性再执行同步 `validate`。填写规则仅对有效可见字段执行，祖先或终端隐藏均算隐藏；只读、禁用字段保留值，仍参与类型及可见字段的填写规则校验。`validate()` 的校验和返回值来自同一快照，失败不得提交。
 
 统一诊断为 `{code, severity, message, path, nodeId?}`，`severity` 为 `error / warning`，`path` 相对于当前 API 输入或值快照；可定位到节点时提供 `nodeId`。Schema、注册、回填和导入错误均需有位置，内部异常不直接作为用户文案。
+
+### 设计器与导入接口（待实现）
+
+| 入口 | 契约 |
+|---|---|
+| `FormDesigner` | `schema / onSchemaChange`，可选 `fields` |
+| `importVForm(json)` | 返回 `{schema, diagnostics}`；有错误时 `schema: null` |
 
 ## 6. VForm 导入边界
 
