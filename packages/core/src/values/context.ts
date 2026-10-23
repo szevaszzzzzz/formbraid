@@ -1,6 +1,7 @@
 import { copyJson, isObject } from '../shared/json';
 import { mergeObjects } from './path';
 import { parseSchema } from '../schema/parse';
+import { evaluateRules } from '../rules/evaluate';
 import type { Diagnostic } from '../types/data';
 import type {
   ValueContext,
@@ -47,7 +48,8 @@ export function createValueContext(
       : error);
     return { context: null, errors };
   }
-  const scope = compileValueScope(parsed.schema.nodes);
+  const schema = parsed.schema;
+  const scope = compileValueScope(schema.nodes);
   const { fields } = registered;
   const raw = copyValues(initialValues, scope);
   if (raw.values === null) return { context: null, errors: raw.errors };
@@ -91,7 +93,8 @@ export function createValueContext(
       }
       const copied = copyValues(values, scope);
       if (copied.values === null) return { valid: false, values: null, errors: copied.errors };
-      const errors: Diagnostic[] = checkValues(copied.values, scope, fields, { filling: true, custom: true, device });
+      const effects = evaluateRules(schema, copied.values);
+      const errors: Diagnostic[] = checkValues(copied.values, scope, fields, { filling: true, custom: true, device, effects });
       return errors.length
         ? { valid: false, values: null, errors }
         : { valid: true, values: copied.values, errors: [] };

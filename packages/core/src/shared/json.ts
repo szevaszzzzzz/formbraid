@@ -4,6 +4,10 @@ export function isObject(value: JsonValue | undefined): value is JsonObject {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+export function isEmptyValue(value: JsonValue | undefined): boolean {
+  return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+}
+
 /** Validate before cloning: JSON.stringify would silently drop or coerce invalid data. */
 export function copyJson(input: unknown): { value: JsonValue; diagnostics: [] } | { value: null; diagnostics: Diagnostic[] } {
   const diagnostics: Diagnostic[] = [];

@@ -1,14 +1,11 @@
 import { email, pipe, safeParse, string, url } from 'valibot';
 import { isCalendarDate } from '../shared/calendar';
+import { isEmptyValue } from '../shared/json';
 import type { ValidationRules } from '../types/components';
 import type { DataPath, Diagnostic, JsonValue } from '../types/data';
 
 export function valueError(code: string, message: string, path: DataPath, nodeId?: string): Diagnostic {
   return { code, severity: 'error', message, path, ...(nodeId === undefined ? {} : { nodeId }) };
-}
-
-export function isEmptyValue(value: JsonValue | undefined): boolean {
-  return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
 }
 
 export function isChoiceValue(value: JsonValue): boolean {

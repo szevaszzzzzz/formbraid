@@ -6,6 +6,7 @@ export interface ValueBinding {
   node: FieldNode | RepeaterNode;
   path: BindingPath;
   devices: Record<Device, boolean>;
+  parentDevices: Record<Device, boolean>;
   rows?: ValueScope;
 }
 
@@ -43,6 +44,7 @@ export function compileValueScope(
         node,
         path: node.binding.path,
         devices,
+        parentDevices: parent,
         ...(node.kind === 'collection' ? { rows: compileValueScope(node.children, devices) } : {}),
       };
       scope.bindings.push(binding);

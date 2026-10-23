@@ -2,6 +2,7 @@ import { isObject } from '../shared/json';
 import { readPath } from './path';
 import type { DataPath, Diagnostic, JsonObject, JsonValue } from '../types/data';
 import type { Device } from '../types/presentation';
+import type { RuleEffect } from '../types/rules';
 import type { ValueFieldDefinition } from '../types/values';
 import { cloneValue } from './defaults';
 import type { ValueBinding, ValueBranch, ValueScope } from './scope';
@@ -11,6 +12,7 @@ interface CheckOptions {
   filling: boolean;
   custom: boolean;
   device: Device;
+  effects?: ReadonlyMap<string, RuleEffect>;
 }
 
 function checkCustom(
@@ -44,6 +46,17 @@ export function checkValues(
   parentId?: string,
 ): Diagnostic[] {
   const errors: Diagnostic[] = [];
+
+  function filling(binding: ValueBinding, value: JsonValue | undefined, path: DataPath) {
+    if (!options.filling) return;
+    const { node } = binding;
+    const effect = options.effects?.get(node.id);
+    const visible = effect?.visible === undefined ? binding.devices[options.device]
+      : binding.parentDevices[options.device] && effect.visible && (node.view?.devices?.includes(options.device) ?? true);
+    if (!visible) return;
+    const rules = effect?.required === undefined ? node.validation : { ...node.validation, required: effect.required };
+    errors.push(...checkFillingRules(value, rules, path, node.id));
+  }
 
   function inspectObject(object: JsonObject, children: Map<string, ValueBranch>, path: DataPath) {
     for (const [key, value] of Object.entries(object)) {
@@ -83,9 +96,7 @@ export function checkValues(
         const definition = fields.get(node.component);
         if (definition && options.custom) errors.push(...checkCustom(definition, binding, value, location));
       }
-      if (options.filling && binding.devices[options.device]) {
-        errors.push(...checkFillingRules(value, node.validation, location, node.id));
-      }
+      filling(binding, value, location);
     }
   }
 
@@ -93,9 +104,7 @@ export function checkValues(
   if (options.filling) {
     for (const binding of scope.bindings) {
       const value = readPath(values, binding.path);
-      if (!value.found && !value.blocked && binding.devices[options.device]) {
-        errors.push(...checkFillingRules(undefined, binding.node.validation, [...prefix, ...binding.path], binding.node.id));
-      }
+      if (!value.found && !value.blocked) filling(binding, undefined, [...prefix, ...binding.path]);
     }
   }
   return errors;

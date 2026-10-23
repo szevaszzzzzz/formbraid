@@ -10,3 +10,4 @@ export type * from './types/values';
 export { parseSchema, importSchema, exportSchema } from './schema/parse';
 export { walkSchema } from './schema/walk';
 export { createValueContext } from './values/context';
+export { evaluateRules } from './rules/evaluate';
