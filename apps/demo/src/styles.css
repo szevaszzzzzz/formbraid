@@ -27,4 +27,10 @@ body { margin: 0; background: oklch(1 0 0); }
 .formbraid-app .demo-origin { flex-shrink: 0; font-family: ui-monospace, monospace; color: var(--formbraid-primary); }
 .formbraid-app .demo-code-field { display: flex; align-items: center; gap: .5rem; }
 .formbraid-app footer { margin-top: 22px; font-size: 12px; color: var(--formbraid-muted-foreground); }
+.formbraid-app .demo-ui-note { margin: .5rem 0 0; color: var(--formbraid-muted-foreground); font-size: .75rem; }
+.formbraid-app .demo-ui-actions, .formbraid-app .demo-ui-choice { display: flex; align-items: center; gap: .5rem; }
+.formbraid-app .demo-ui-actions { flex-wrap: wrap; }
+.formbraid-app .demo-ui-stack { display: flex; flex-direction: column; gap: .75rem; }
+.formbraid-app .demo-ui-stack output { color: var(--formbraid-muted-foreground); overflow-wrap: anywhere; font-size: .75rem; }
+.formbraid-app .demo-ui-preview-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; }
 @media (max-width: 767px) { .formbraid-app { padding: 28px 16px; } .formbraid-app .demo-header { display: block; margin-bottom: 22px; } .formbraid-app .demo-stage { display: inline-block; margin-top: 16px; } .formbraid-app .demo-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } .formbraid-app .demo-form-panel, .formbraid-app .demo-output-panel { padding: 20px; } .formbraid-app .demo-output-panel { position: static; } }

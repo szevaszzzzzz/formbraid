@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import { FormRenderer } from '@formbraid/renderer';
 import type { FormRendererHandle, ValuesChange } from '@formbraid/renderer';
 import { basicSchema, codeField, fullSchema, layoutSchema, repeaterSchema, rulesSchema } from './examples';
 
-type Example = 'basic' | 'full' | 'layout' | 'repeater' | 'rules';
+const DesignerUiExample = lazy(() => import('./DesignerUiExample'));
+type Example = 'basic' | 'full' | 'layout' | 'repeater' | 'rules' | 'designer-ui';
 const schemas = { basic: basicSchema, full: fullSchema, layout: layoutSchema, repeater: repeaterSchema, rules: rulesSchema };
 
 export function App() {
@@ -30,18 +31,20 @@ export function App() {
     <main className="formbraid formbraid-app">
       <header className="demo-header">
         <div><p className="eyebrow">织表 · React 表单组件库</p><h1>FormBraid</h1><p className="intro">用同一份 Schema，完成填写与取值。</p></div>
-        <span className="demo-stage">P1 · 根字段联动</span>
+        <span className="demo-stage">P1 · 设计器 UI 基础</span>
       </header>
-      <div className="demo-layout" data-example={example}>
-        <section className="demo-form-panel" aria-labelledby="form-title">
-          <div className="section-heading"><h2 id="form-title">填写示例</h2><Button className="formbraid-button formbraid-button-size-sm formbraid-button-variant-ghost" aria-pressed={readOnly} onClick={() => setReadOnly(!readOnly)}>{readOnly ? '切换为填写' : '切换为只读'}</Button></div>
-          <div className="demo-tabs" aria-label="示例范围">
+      <nav className="demo-tabs" aria-label="示例范围">
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'basic'} onClick={() => switchExample('basic')}>基础表单</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'full'} onClick={() => switchExample('full')}>全部字段与扩展</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'layout'} onClick={() => switchExample('layout')}>布局与自适应</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'repeater'} onClick={() => switchExample('repeater')}>子表单</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'rules'} onClick={() => switchExample('rules')}>字段联动</Button>
-          </div>
+            <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'designer-ui'} onClick={() => switchExample('designer-ui')}>设计器 UI</Button>
+      </nav>
+      {example === 'designer-ui' ? <Suspense fallback={<p role="status">正在加载设计器基础 UI…</p>}><DesignerUiExample /></Suspense> :
+      <div className="demo-layout" data-example={example}>
+        <section className="demo-form-panel" aria-labelledby="form-title">
+          <div className="section-heading"><h2 id="form-title">填写示例</h2><Button className="formbraid-button formbraid-button-size-sm formbraid-button-variant-ghost" aria-pressed={readOnly} onClick={() => setReadOnly(!readOnly)}>{readOnly ? '切换为填写' : '切换为只读'}</Button></div>
           <FormRenderer key={example} ref={api} schema={schemas[example]} fields={example === 'basic' ? [] : [codeField]}
             mode={readOnly ? 'readOnly' : 'edit'} onValuesChange={setEvent} />
           <div className="demo-actions" onMouseDown={event => event.preventDefault()}>
@@ -77,8 +80,8 @@ export function App() {
               : <p>初始化、无变化的回填和只读切换不发送值变更事件。</p>}
           </div>
         </aside>
-      </div>
-      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器与旧格式导入仍待实现。</footer>
+      </div>}
+      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器已提供通用 UI 基础，表单编辑与旧格式导入仍待实现。</footer>
     </main>
   );
 }
