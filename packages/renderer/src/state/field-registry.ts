@@ -25,16 +25,21 @@ function array(value: unknown): unknown[] {
 }
 
 function properties(value: unknown): FieldProperty[] {
+  const keys = new Set<string>();
   return array(value).map(item => {
     const property = record(item);
     if (Object.keys(property).some(key => !['key', 'label', 'control', 'options'].includes(key)) ||
-      typeof property.key !== 'string' || !property.key || typeof property.label !== 'string' ||
-      !['text', 'number', 'boolean', 'select'].includes(property.control as string)) throw new Error();
+      typeof property.key !== 'string' || !property.key || typeof property.label !== 'string' || !property.label.trim() ||
+      !['text', 'number', 'boolean', 'select'].includes(property.control as string) || keys.has(property.key)) throw new Error();
+    keys.add(property.key);
+    const values = new Set<unknown>();
     const options = property.options === undefined ? undefined : array(property.options).map(item => {
       const option = record(item);
       const value = option.value;
       if (Object.keys(option).some(key => key !== 'label' && key !== 'value') || typeof option.label !== 'string' ||
         !(value === null || typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value)))) throw new Error();
+      if (values.has(value)) throw new Error();
+      values.add(value);
       return { label: option.label, value };
     });
     if ((property.control === 'select') !== (options !== undefined)) throw new Error();
