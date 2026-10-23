@@ -55,6 +55,7 @@ export function DatePicker({
   placeholder = '请选择日期',
   disabled,
   className = '',
+  onMouseDown,
   ...triggerProps
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
@@ -71,6 +72,7 @@ export function DatePicker({
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger
           {...triggerProps}
+          onMouseDown={onMouseDown}
           type="button"
           disabled={disabled}
           className={`${buttonVariants({ variant: 'outline' })} formbraid-date-trigger ${className}`}
@@ -106,6 +108,7 @@ export function DatePicker({
         disabled={disabled}
         aria-label="清空日期"
         aria-describedby={triggerProps['aria-labelledby']}
+        onMouseDown={onMouseDown}
         onClick={() => selectDate(undefined)}
       >清空</Button>}
     </div>

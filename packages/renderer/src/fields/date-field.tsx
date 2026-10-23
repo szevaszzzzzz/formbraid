@@ -5,6 +5,7 @@ import { DatePicker } from '../ui/date-picker';
 export default function DateField(field: FieldRenderProps) {
   const value = field.value as string | null;
 
+  // 先执行弹层 / 清空的 click，避免原字段失焦插入错误文案后把按钮推离鼠标。
   return (
     <DatePicker
       id={field.id}
@@ -14,6 +15,7 @@ export default function DateField(field: FieldRenderProps) {
       max={typeof field.props.max === 'string' ? parseISO(field.props.max) : undefined}
       placeholder={typeof field.props.placeholder === 'string' ? field.props.placeholder : undefined}
       disabled={field.disabled || field.readOnly}
+      onMouseDown={event => { if (event.button === 0) event.preventDefault(); }}
       onValueChange={date => {
         field.onChange(date ? format(date, 'yyyy-MM-dd') : null);
         field.onBlur();
