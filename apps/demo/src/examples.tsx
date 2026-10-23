@@ -60,6 +60,28 @@ export const repeaterSchema: Schema = {
   ],
 };
 
+export const rulesSchema: Schema = {
+  ...basicSchema,
+  nodes: [
+    { id: 'rules-intro', kind: 'display', component: 'text', props: { content: '选择“其他城市”后填写说明；开启提醒后要求邮箱；开启编号锁定后编号只读。隐藏字段保留填写值。' } },
+    ...basicSchema.nodes.map(node => node.kind === 'field' && node.component === 'select' && node.id === 'city' ? {
+      ...node,
+      choices: { items: [{ label: '上海', value: 'shanghai' }, { label: '杭州', value: 'hangzhou' }, { label: '其他城市', value: 'other' }] },
+    } : node),
+    { id: 'rule-details', kind: 'layout', component: 'card', props: { title: '联动字段' }, children: [
+      { id: 'city-reason', kind: 'field', component: 'text-area', binding: { path: ['contact', 'reason'] }, label: { text: '城市说明', help: '切换城市隐藏后，已填写内容仍然保留。' }, props: { rows: 2 } },
+      { id: 'contact-email', kind: 'field', component: 'text-input', binding: { path: ['contact', 'email'] }, label: { text: '提醒邮箱' }, validation: { format: 'email' } },
+      { id: 'lock-code', kind: 'field', component: 'toggle', binding: { path: ['lockCode'] }, label: { text: '锁定编号' } },
+      { id: 'linked-code', kind: 'field', component: 'demo:code', binding: { path: ['code'] }, label: { text: '项目编号' } },
+    ] },
+  ],
+  rules: [
+    { id: 'city-details', when: { fieldId: 'city', operator: 'equals', value: 'other' }, targets: ['city-reason'], then: { visible: true, required: true }, else: { visible: false, required: false } },
+    { id: 'email-required', when: { fieldId: 'enabled', operator: 'equals', value: true }, targets: ['contact-email'], then: { required: true }, else: { required: false } },
+    { id: 'code-readonly', when: { fieldId: 'lock-code', operator: 'equals', value: true }, targets: ['linked-code'], then: { readOnly: true } },
+  ],
+};
+
 export const codeField: FieldDefinition = {
   component: 'demo:code', label: '项目编号', defaultValue: '', defaultProps: { prefix: 'FB-' },
   validate: value => typeof value === 'string' ? undefined : '项目编号必须是文本。',

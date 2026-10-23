@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import { FormRenderer } from '@formbraid/renderer';
 import type { FormRendererHandle, ValuesChange } from '@formbraid/renderer';
-import { basicSchema, codeField, fullSchema, layoutSchema, repeaterSchema } from './examples';
+import { basicSchema, codeField, fullSchema, layoutSchema, repeaterSchema, rulesSchema } from './examples';
 
-type Example = 'basic' | 'full' | 'layout' | 'repeater';
-const schemas = { basic: basicSchema, full: fullSchema, layout: layoutSchema, repeater: repeaterSchema };
+type Example = 'basic' | 'full' | 'layout' | 'repeater' | 'rules';
+const schemas = { basic: basicSchema, full: fullSchema, layout: layoutSchema, repeater: repeaterSchema, rules: rulesSchema };
 
 export function App() {
   const api = useRef<FormRendererHandle>(null);
@@ -30,7 +30,7 @@ export function App() {
     <main className="formbraid formbraid-app">
       <header className="demo-header">
         <div><p className="eyebrow">织表 · React 表单组件库</p><h1>FormBraid</h1><p className="intro">用同一份 Schema，完成填写与取值。</p></div>
-        <span className="demo-stage">P1 · 单层子表单</span>
+        <span className="demo-stage">P1 · 根字段联动</span>
       </header>
       <div className="demo-layout" data-example={example}>
         <section className="demo-form-panel" aria-labelledby="form-title">
@@ -40,6 +40,7 @@ export function App() {
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'full'} onClick={() => switchExample('full')}>全部字段与扩展</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'layout'} onClick={() => switchExample('layout')}>布局与自适应</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'repeater'} onClick={() => switchExample('repeater')}>子表单</Button>
+            <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'rules'} onClick={() => switchExample('rules')}>字段联动</Button>
           </div>
           <FormRenderer key={example} ref={api} schema={schemas[example]} fields={example === 'basic' ? [] : [codeField]}
             mode={readOnly ? 'readOnly' : 'edit'} onValuesChange={setEvent} />
@@ -53,6 +54,7 @@ export function App() {
                   { product: { name: '便签' }, quantity: 2, unit: 'box', code: 'A001', arrival: '2026-10-22' },
                   { product: { name: '签字笔' }, quantity: 5, unit: 'piece', code: 'B002', arrival: null },
                 ] } : {}),
+                ...(example === 'rules' ? { city: 'other', contact: { reason: '当前城市不在列表中', email: 'lin@example.com' }, lockCode: true, code: 'A001' } : {}),
               });
               setResult({ ...applied, values: api.current.getValues() }); setMessage(applied.ok ? '示例数据已回填，重置基线保持不变。' : '回填未通过。');
             }}>回填示例</Button>
@@ -76,7 +78,7 @@ export function App() {
           </div>
         </aside>
       </div>
-      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局与单层子表单；联动与设计器仍待实现。</footer>
+      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器与旧格式导入仍待实现。</footer>
     </main>
   );
 }
