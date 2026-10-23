@@ -36,7 +36,7 @@
 
 默认流程：添加字段 → 调整属性 → 预览 → 导出 Schema → 在业务页面渲染。
 
-设计器采用字段、画布、属性三栏。字段按基础、布局、子表单分组，顶部提供撤销、重做、预览和 JSON 存取；业务保存、发布由宿主提供。属性面板优先显示名称、标签、默认值、必填和占位提示，其余支持项折叠。新字段自动生成唯一 ID、业务键及可用默认配置。
+首版设计器采用字段、画布、属性三栏。字段按基础、布局、子表单分组，顶部计划提供撤销、重做、预览和 JSON 存取；业务保存、发布由宿主提供。属性面板优先显示业务路径、标签、默认值、必填和占位提示，其余支持项折叠。当前已实现添加、选中与属性编辑，新字段自动生成唯一 ID、业务键及可用默认配置；拖拽、复制删除、历史与 JSON 存取流程仍待实现，预览填写由示例宿主组合真实渲染器验证。
 
 PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主可指定终端；移动端使用单列和卡片子表单，只读展示文本及列表。使用中性色、单一强调色和统一错误样式，空白表单、未知组件、导入及校验失败应有明确提示。
 
@@ -46,7 +46,7 @@ PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主
 
 ### 技术栈图
 
-下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；渲染器和设计器通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器编辑能力仍待后续阶段。
+下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；渲染器和设计器通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器已接通受控的结构与属性编辑，拖拽和历史仍待后续阶段。
 
 ```mermaid
 flowchart TB
@@ -54,12 +54,12 @@ flowchart TB
     Build["开发与编译（已接通）<br/>Vite：开发服务 / JavaScript 与 CSS<br/>TypeScript CLI：类型检查 / 声明生成"]
     UI["界面基础（已接通）<br/>React / React DOM / Base UI<br/>shadcn/ui：按需适配组件源码<br/>独立 CSS / CSS Variables"]
     Fill["基础填报与校验（已实现）<br/>React Hook Form 保存当前值<br/>core / Valibot 执行校验"]
-    Editing["设计状态与拖拽（待实现）<br/>计划使用 Zustand / dnd kit"]
+    Editing["基础设计编辑（已实现）<br/>宿主持有 Schema；Zustand 保存实例选中与诊断<br/>拖拽 / 历史待实现，dnd kit 尚未接入"]
     Dates["日期字段（已实现）<br/>DayPicker / date-fns<br/>按需加载"]
     Tools --> Build
     Build --> UI
     UI --> Fill
-    UI -.-> Editing
+    UI --> Editing
     UI --> Dates
 ```
 
@@ -71,7 +71,7 @@ flowchart TB
 
 接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与 Neutral 主题。颜色、宽高、内外边距、圆角、焦点和禁用等状态样式沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
 
-库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 仅负责三栏排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
+库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 负责三栏、画布选择、结构嵌套及属性面板排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
 
 两包各用 `style/entry.js` 桥接库 JS 与 CSS 构建，`style/css-module.ts` 生成 CSS 公开子路径所需的空模块声明。独立填报导入 `@formbraid/renderer/styles.css`；使用设计器 UI 或混合使用时导入 `@formbraid/designer/styles.css`，它已包含共享样式。宿主无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
 
@@ -102,7 +102,7 @@ flowchart TB
     Compat --> Core
 ```
 
-示例工作区声明四包依赖，当前页面演示 core、renderer 与设计器 UI；设计器示例模块按导航懒加载，兼容包仍为骨架。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
+示例工作区声明四包依赖，当前页面演示 core、renderer、设计器基础编辑与通用 UI；设计器示例模块按导航懒加载，兼容包仍为骨架。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
 
 | 包 | 职责与依赖 |
 |---|---|
@@ -111,7 +111,7 @@ flowchart TB
 | `@formbraid/designer` | 字段面板、画布、属性和编辑历史；依赖 core 与 renderer |
 | `@formbraid/compat-v3` | 可选旧 JSON 转换与诊断；依赖 core，不依赖旧 Vue 运行环境 |
 
-核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源；设计状态与拖拽后续计划使用 Zustand / dnd kit，在对应能力实现时再加入依赖。设计状态按实例创建，编辑操作需支持撤销重做，不额外发布通用命令引擎、服务总线或工作流平台。
+核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源；受控 Schema 由宿主持有，Zustand 按设计器实例保存选中 ID 与操作诊断，不镜像 Schema 或填写值。拖拽计划使用 dnd kit，尚未加入依赖；后续编辑操作需支持撤销重做，不额外发布通用命令引擎、服务总线或工作流平台。
 
 ### 字段扩展
 
@@ -131,7 +131,9 @@ flowchart TB
 
 `render` 接收 `value / onChange / onBlur / inputRef / readOnly / disabled / error / props`，以及 `id / required / labelledBy / describedBy / choices`。`onChange` 接收下一个 JSON 值；`inputRef` 接收可聚焦 HTMLElement 或 `null`；`error` 为首条 Diagnostic 或 `undefined`。控件应使用传入的 ID、标签和描述关联，遵守只读、禁用、键盘与焦点约定。渲染器统一提供标签、帮助和错误包装，并向渲染函数传递独立数据副本；控件渲染异常转为字段诊断并阻止校验成功。
 
-`properties` 为只读 `{key, label, control, options?}` 数组。`control` 支持 `text / number / boolean / select`，select 必须提供静态 `{label, value}` 选择项，其余控件不声明 options；值仅接受 JSON 基础类型。`key` 对应 `props` 的直接属性，不解析脚本或嵌套路径。当前检查并保留描述，属性编辑界面随设计器实现；未声明编辑描述的配置可由宿主提供 JSON `props`。
+`properties` 为只读 `{key, label, control, options?}` 数组。`control` 支持 `text / number / boolean / select`，select 必须提供静态 `{label, value}` 选择项，其余控件不声明 options；值仅接受 JSON 基础类型。`key` 对应 `props` 的直接属性，不解析脚本或嵌套路径。当前已映射为设计器属性控件，也可通过高级 JSON 编辑 `props`。重复属性键、空白标签及同类型同值的重复选项会报错；select 在界面内部以选项序号编码，保留 `0 / "0" / false / null` 的区别。
+
+`@formbraid/renderer` 公开 `checkFieldDefinitions(input)`，返回 `{fields, errors}`，检查渲染函数与属性描述并复制描述数据；它不替代 core 的完整注册校验。组件还通过 `createValueContext` 检查字段标识、重名、JSON 默认数据和同步校验器。两端在首次挂载时读取注册，默认值与默认属性保存实例快照；改变字段注册需重建组件实例。
 
 设计器将描述映射为控件；运行入口不导入属性编辑器。核心只消费纯数据与框架无关的同步校验能力，不依赖 React 字段定义。字段函数、注册状态和自定义属性编辑器不进入 Schema；自定义容器、通用 codec 和插件生命周期延后。
 
@@ -328,7 +330,7 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 
 ### 设计器 UI 基础（已实现）
 
-`@formbraid/designer` 当前导出 `DesignerFrame`、Tabs、Tooltip、Dialog 及其组合部件。它们提供通用布局与交互，不构成 Schema 编辑 API。已有按钮、输入、选择、Card 等通过 `@formbraid/renderer/ui` 公开入口复用；独立使用弹层时放在 `UiRoot` 中，Tooltip 还需 TooltipProvider。DesignerFrame 已提供这两层容器。
+`@formbraid/designer` 导出 `DesignerFrame`、Tabs、Tooltip、Dialog 及其组合部件，供 FormDesigner 或宿主组合通用布局与交互。已有按钮、输入、选择、Card 等通过 `@formbraid/renderer/ui` 公开入口复用；独立使用弹层时放在 `UiRoot` 中，Tooltip 还需 TooltipProvider。DesignerFrame 已提供这两层容器。
 
 | DesignerFrame 属性 | 当前行为 |
 |---|---|
@@ -338,11 +340,29 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 
 三个面板具有独立的无障碍名称，宽容器三栏、窄容器按 DOM 顺序单列。DesignerFrame 不持有 Schema、选中、拖拽或历史，也不会修改子 FormRenderer 的值。新增通用组件沿用 Base UI 的受控 / 非受控、render 组合、状态 className 和焦点契约；Tabs 支持水平 / 纵向，TabsList 支持 `default / line` 与 `activateOnFocus`。DialogContent 默认显示关闭按钮，可设置 `showCloseButton / closeLabel`；DialogFooter 可通过同名属性追加关闭操作。
 
-### 设计器与导入接口（待实现）
+### 设计器基础编辑 API（已实现）
+
+`FormDesigner` 及 `FormDesignerProps` 由 `@formbraid/designer` 导出，组件无命令式 ref 接口：
+
+| 属性 | 当前契约 |
+|---|---|
+| `schema` | 必填 `unknown`，解析为当前受控结构；外部更新传入新对象 |
+| `onSchemaChange` | 必填 `(schema: Schema) => void`，宿主接收新快照并传回 |
+| `fields` | 可选只读 FieldDefinition 数组，默认为空，首次挂载时注册并保存默认数据快照 |
+| `className / style` | 可选，应用于根容器 |
+
+字段目录支持八种基础字段、布局、展示、单层子表单及注册字段。选中容器时添加子节点，选中叶子时添加同级，未选中时添加到根；栅格只接收栅格列，列只能放在栅格内，行模板内禁止嵌套子表单。ID 全局唯一且只读；业务键在根 / 每个子表单行作用域内生成，避开既有路径的首段，防止路径前缀冲突。
+
+画布递归展示结构，栅格按 span / gap 排列，子表单展示行模板。叶子用隔离的 FormRenderer 显示默认值，预览内容 inert 且不进入辅助技术的操作树；节点选择按钮可用键盘操作。隐藏、只读或禁用节点仍可编辑，画布不模拟完整联动与当前填写状态。真实效果由宿主将完整 Schema 交给另一个 FormRenderer；Schema 更新后需重建首次读取定义的填写实例。
+
+属性面板优先显示标签、业务路径、类型化默认值、必填及占位提示，其余配置折叠。路径逐段编辑，数字、路径和 JSON 采用草稿加“应用”；声明式扩展属性支持四种 control。每次修改生成候选，通过 `parseSchema` 与 `createValueContext` 检查完整结构、业务路径及初始值合法性，通过后才发送独立快照。冲突或非法候选保留既有 Schema，面板显示诊断；无变化及单纯选中不触发回调。ID 不变，未编辑的规则、扩展数据及其他配置保留。
+
+宿主不接收回调结果时仍以传入 Schema 为准；外部替换 Schema 后选中项按 ID 保留，已删除节点取消选中。非法 Schema、注册或缺少回调会显示配置诊断，停止编辑。填写值、字段函数和选中状态不写入 Schema。拖拽、复制删除、撤销重做及设计器内的 JSON 保存恢复、预览流程尚未提供；示例宿主仅组合当前 Schema 展示和真实填写验证。
+
+### 导入接口（待实现）
 
 | 入口 | 契约 |
 |---|---|
-| `FormDesigner` | `schema / onSchemaChange`，可选 `fields` |
 | `importVForm(json)` | 返回 `{schema, diagnostics}`；有错误时 `schema: null` |
 
 ## 6. VForm 导入边界
