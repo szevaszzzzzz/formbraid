@@ -5,7 +5,8 @@ import type { FormRendererHandle, ValuesChange } from '@formbraid/renderer';
 import { basicSchema, codeField, fullSchema, layoutSchema, repeaterSchema, rulesSchema } from './examples';
 
 const DesignerUiExample = lazy(() => import('./DesignerUiExample'));
-type Example = 'basic' | 'full' | 'layout' | 'repeater' | 'rules' | 'designer-ui';
+const DesignerExample = lazy(() => import('./DesignerExample'));
+type Example = 'basic' | 'full' | 'layout' | 'repeater' | 'rules' | 'designer-ui' | 'designer';
 const schemas = { basic: basicSchema, full: fullSchema, layout: layoutSchema, repeater: repeaterSchema, rules: rulesSchema };
 
 export function App() {
@@ -31,7 +32,7 @@ export function App() {
     <main className="formbraid formbraid-app">
       <header className="demo-header">
         <div><p className="eyebrow">织表 · React 表单组件库</p><h1>FormBraid</h1><p className="intro">用同一份 Schema，完成填写与取值。</p></div>
-        <span className="demo-stage">P1 · 设计器 UI 基础</span>
+        <span className="demo-stage">P1 · 设计器属性编辑</span>
       </header>
       <nav className="demo-tabs" aria-label="示例范围">
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'basic'} onClick={() => switchExample('basic')}>基础表单</Button>
@@ -40,8 +41,10 @@ export function App() {
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'repeater'} onClick={() => switchExample('repeater')}>子表单</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'rules'} onClick={() => switchExample('rules')}>字段联动</Button>
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'designer-ui'} onClick={() => switchExample('designer-ui')}>设计器 UI</Button>
+            <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'designer'} onClick={() => switchExample('designer')}>表单设计</Button>
       </nav>
       {example === 'designer-ui' ? <Suspense fallback={<p role="status">正在加载设计器基础 UI…</p>}><DesignerUiExample /></Suspense> :
+      example === 'designer' ? <Suspense fallback={<p role="status">正在加载表单设计器…</p>}><DesignerExample /></Suspense> :
       <div className="demo-layout" data-example={example}>
         <section className="demo-form-panel" aria-labelledby="form-title">
           <div className="section-heading"><h2 id="form-title">填写示例</h2><Button className="formbraid-button formbraid-button-size-sm formbraid-button-variant-ghost" aria-pressed={readOnly} onClick={() => setReadOnly(!readOnly)}>{readOnly ? '切换为填写' : '切换为只读'}</Button></div>
@@ -81,7 +84,7 @@ export function App() {
           </div>
         </aside>
       </div>}
-      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器已提供通用 UI 基础，表单编辑与旧格式导入仍待实现。</footer>
+      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器支持添加、选中和属性编辑，拖拽、历史与旧格式导入待实现。</footer>
     </main>
   );
 }

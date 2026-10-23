@@ -33,4 +33,6 @@ body { margin: 0; background: oklch(1 0 0); }
 .formbraid-app .demo-ui-stack { display: flex; flex-direction: column; gap: .75rem; }
 .formbraid-app .demo-ui-stack output { color: var(--formbraid-muted-foreground); overflow-wrap: anywhere; font-size: .75rem; }
 .formbraid-app .demo-ui-preview-dialog { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.formbraid-app .demo-designer-example { display: flex; flex-direction: column; gap: 1rem; }
+.formbraid-app .demo-designer-preview > summary { cursor: pointer; margin-bottom: 1rem; }
 @media (max-width: 767px) { .formbraid-app { padding: 28px 16px; } .formbraid-app .demo-header { display: block; margin-bottom: 22px; } .formbraid-app .demo-stage { display: inline-block; margin-top: 16px; } .formbraid-app .demo-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } .formbraid-app .demo-form-panel, .formbraid-app .demo-output-panel { padding: 20px; } .formbraid-app .demo-output-panel { position: static; } }
