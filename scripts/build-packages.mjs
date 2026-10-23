@@ -33,9 +33,12 @@ for (const name of packages) {
       copyPublicDir: false,
       sourcemap: true,
       lib: {
-        entry: resolve(directory, name === 'renderer' ? 'src/style/entry.js' : 'src/index.ts'),
+        entry: name === 'renderer' ? {
+          index: resolve(directory, 'src/style/entry.js'),
+          ui: resolve(directory, 'src/ui.ts'),
+        } : { index: resolve(directory, name === 'designer' ? 'src/style/entry.js' : 'src/index.ts') },
         formats: ['es'],
-        fileName: 'index',
+        fileName: (_format, entryName) => `${entryName}.js`,
         cssFileName: 'style',
       },
       rolldownOptions: {

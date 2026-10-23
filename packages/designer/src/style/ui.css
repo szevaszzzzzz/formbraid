@@ -1,0 +1,48 @@
+/* Adapted from shadcn/ui Base Nova at ba1503c64472b82256d9de95e2e62c5901a38e8b.
+ * Only namespaces, installed Base UI orientation attributes and scoped defaults are adapted.
+ * See ../../THIRD_PARTY_NOTICES. */
+.formbraid .formbraid-dialog-overlay {
+  @apply formbraid:data-open:animate-in formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-open:fade-in-0 formbraid:bg-black/10 formbraid:duration-100 formbraid:supports-backdrop-filter:backdrop-blur-xs formbraid:fixed formbraid:inset-0 formbraid:isolate formbraid:z-50;
+}
+.formbraid .formbraid-dialog-content {
+  @apply formbraid:bg-popover formbraid:text-popover-foreground formbraid:data-open:animate-in formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-open:fade-in-0 formbraid:data-closed:zoom-out-95 formbraid:data-open:zoom-in-95 formbraid:ring-foreground/10 formbraid:grid formbraid:max-w-[calc(100%-2rem)] formbraid:gap-4 formbraid:rounded-xl formbraid:p-4 formbraid:text-sm formbraid:ring-1 formbraid:duration-100 formbraid:sm:max-w-sm formbraid:fixed formbraid:top-1/2 formbraid:left-1/2 formbraid:z-50 formbraid:w-full formbraid:-translate-x-1/2 formbraid:-translate-y-1/2 formbraid:outline-none;
+}
+.formbraid .formbraid-dialog-close {
+  @apply formbraid:absolute formbraid:top-2 formbraid:right-2;
+}
+.formbraid .formbraid-dialog-header {
+  @apply formbraid:gap-2 formbraid:flex formbraid:flex-col;
+}
+.formbraid .formbraid-dialog-footer {
+  @apply formbraid:bg-muted/50 formbraid:-mx-4 formbraid:-mb-4 formbraid:rounded-b-xl formbraid:border-t formbraid:p-4 formbraid:flex formbraid:flex-col-reverse formbraid:gap-2 formbraid:sm:flex-row formbraid:sm:justify-end formbraid:border-border;
+}
+.formbraid .formbraid-dialog-title {
+  @apply formbraid:text-base formbraid:leading-none formbraid:font-medium formbraid:m-0;
+}
+.formbraid .formbraid-dialog-description {
+  @apply formbraid:text-muted-foreground formbraid:*:[a]:hover:text-foreground formbraid:text-sm formbraid:*:[a]:underline formbraid:*:[a]:underline-offset-3 formbraid:m-0;
+}
+.formbraid .formbraid-tabs {
+  @apply formbraid:gap-2 formbraid:flex formbraid:data-[orientation=horizontal]:flex-col;
+}
+.formbraid .formbraid-tabs-list {
+  @apply formbraid:rounded-lg formbraid:p-[3px] formbraid:group-data-[orientation=horizontal]/tabs:h-8 formbraid:data-[variant=line]:rounded-none formbraid:inline-flex formbraid:w-fit formbraid:items-center formbraid:justify-center formbraid:text-muted-foreground formbraid:group-data-[orientation=vertical]/tabs:h-fit formbraid:group-data-[orientation=vertical]/tabs:flex-col;
+}
+.formbraid .formbraid-tabs-trigger {
+  @apply formbraid:gap-1.5 formbraid:rounded-md formbraid:border formbraid:border-transparent formbraid:px-1.5 formbraid:py-0.5 formbraid:text-sm formbraid:font-medium formbraid:group-data-[variant=default]/tabs-list:data-active:shadow-sm formbraid:group-data-[variant=line]/tabs-list:data-active:shadow-none formbraid:[&_svg:not([class*='size-'])]:size-4 formbraid:has-data-[icon=inline-end]:pr-1 formbraid:has-data-[icon=inline-start]:pl-1 formbraid:relative formbraid:inline-flex formbraid:h-[calc(100%-1px)] formbraid:flex-1 formbraid:items-center formbraid:justify-center formbraid:whitespace-nowrap formbraid:text-foreground/60 formbraid:transition-all formbraid:group-data-[orientation=vertical]/tabs:w-full formbraid:group-data-[orientation=vertical]/tabs:justify-start formbraid:hover:text-foreground formbraid:focus-visible:border-ring formbraid:focus-visible:ring-[3px] formbraid:focus-visible:ring-ring/50 formbraid:focus-visible:outline-1 formbraid:focus-visible:outline-ring formbraid:disabled:pointer-events-none formbraid:disabled:opacity-50 formbraid:aria-disabled:pointer-events-none formbraid:aria-disabled:opacity-50 formbraid:dark:text-muted-foreground formbraid:dark:hover:text-foreground formbraid:[&_svg]:pointer-events-none formbraid:[&_svg]:shrink-0 formbraid:group-data-[variant=line]/tabs-list:bg-transparent formbraid:group-data-[variant=line]/tabs-list:data-active:bg-transparent formbraid:dark:group-data-[variant=line]/tabs-list:data-active:border-transparent formbraid:dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent formbraid:data-active:bg-background formbraid:data-active:text-foreground formbraid:dark:data-active:border-input formbraid:dark:data-active:bg-input/30 formbraid:dark:data-active:text-foreground formbraid:after:absolute formbraid:after:bg-foreground formbraid:after:opacity-0 formbraid:after:transition-opacity formbraid:group-data-[orientation=horizontal]/tabs:after:inset-x-0 formbraid:group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] formbraid:group-data-[orientation=horizontal]/tabs:after:h-0.5 formbraid:group-data-[orientation=vertical]/tabs:after:inset-y-0 formbraid:group-data-[orientation=vertical]/tabs:after:-right-1 formbraid:group-data-[orientation=vertical]/tabs:after:w-0.5 formbraid:group-data-[variant=line]/tabs-list:data-active:after:opacity-100;
+}
+.formbraid .formbraid-tabs-content {
+  @apply formbraid:text-sm formbraid:flex-1 formbraid:outline-none;
+}
+.formbraid .formbraid-tooltip-content {
+  @apply formbraid:data-open:animate-in formbraid:data-open:fade-in-0 formbraid:data-open:zoom-in-95 formbraid:data-[state=delayed-open]:animate-in formbraid:data-[state=delayed-open]:fade-in-0 formbraid:data-[state=delayed-open]:zoom-in-95 formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-closed:zoom-out-95 formbraid:data-[side=bottom]:slide-in-from-top-2 formbraid:data-[side=left]:slide-in-from-right-2 formbraid:data-[side=right]:slide-in-from-left-2 formbraid:data-[side=top]:slide-in-from-bottom-2 formbraid:inline-flex formbraid:items-center formbraid:gap-1.5 formbraid:rounded-md formbraid:px-3 formbraid:py-1.5 formbraid:text-xs formbraid:has-data-[slot=kbd]:pr-1.5 formbraid:**:data-[slot=kbd]:relative formbraid:**:data-[slot=kbd]:isolate formbraid:**:data-[slot=kbd]:z-50 formbraid:**:data-[slot=kbd]:rounded-sm formbraid:data-[side=inline-start]:slide-in-from-right-2 formbraid:data-[side=inline-end]:slide-in-from-left-2 formbraid:z-50 formbraid:w-fit formbraid:max-w-xs formbraid:origin-(--transform-origin) formbraid:bg-foreground formbraid:text-background;
+}
+.formbraid .formbraid-tooltip-arrow {
+  @apply formbraid:size-2.5 formbraid:translate-y-[calc(-50%-2px)] formbraid:rotate-45 formbraid:rounded-[2px] formbraid:data-[side=inline-end]:top-1/2! formbraid:data-[side=inline-end]:-left-1 formbraid:data-[side=inline-end]:-translate-y-1/2 formbraid:data-[side=inline-start]:top-1/2! formbraid:data-[side=inline-start]:-right-1 formbraid:data-[side=inline-start]:-translate-y-1/2 formbraid:z-50 formbraid:bg-foreground formbraid:fill-foreground formbraid:data-[side=bottom]:top-1 formbraid:data-[side=left]:top-1/2! formbraid:data-[side=left]:-right-1 formbraid:data-[side=left]:-translate-y-1/2 formbraid:data-[side=right]:top-1/2! formbraid:data-[side=right]:-left-1 formbraid:data-[side=right]:-translate-y-1/2 formbraid:data-[side=top]:-bottom-2.5;
+}
+.formbraid .formbraid-tabs-list-default {
+  @apply formbraid:bg-muted;
+}
+.formbraid .formbraid-tabs-list-line {
+  @apply formbraid:gap-1 formbraid:bg-transparent;
+}

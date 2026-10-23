@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,14 +13,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./styles.css": {
+      "types": "./dist/style/css-module.d.ts",
+      "default": "./dist/style.css"
     }
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@formbraid/core": "workspace:*",
     "@formbraid/renderer": "workspace:*",
-    "@dnd-kit/react": "0.5.1",
-    "zustand": "5.0.15"
+    "lucide-react": "1.61.0"
   },
   "peerDependencies": {
     "react": "^19.3.1",
