@@ -26,7 +26,8 @@
     "@base-ui/react": "1.9.0",
     "@formbraid/core": "workspace:*",
     "@formbraid/renderer": "workspace:*",
-    "lucide-react": "1.61.0"
+    "lucide-react": "1.61.0",
+    "zustand": "5.0.15"
   },
   "peerDependencies": {
     "react": "^19.3.1",

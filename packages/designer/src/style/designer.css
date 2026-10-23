@@ -4,6 +4,25 @@
 .formbraid .formbraid-designer-panels { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(14rem, 18rem); gap: 1rem; }
 .formbraid .formbraid-designer-panel { min-width: 0; }
 .formbraid .formbraid-designer-panel > [data-slot="card-content"] { min-width: 0; }
+.formbraid .formbraid-designer-stack, .formbraid .formbraid-designer-property { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.formbraid .formbraid-designer-choice { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.formbraid .formbraid-designer-choice > input { min-width: 0; }
+.formbraid .formbraid-designer-note { margin: 0; color: var(--formbraid-muted-foreground); font-size: .75rem; overflow-wrap: anywhere; }
+.formbraid .formbraid-designer-node-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.formbraid .formbraid-designer-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); }
+.formbraid .formbraid-designer-grid > .formbraid-designer-node { grid-column: span var(--formbraid-designer-span, 24); }
+.formbraid .formbraid-designer-node { display: flex; flex-direction: column; gap: .75rem; border: 1px solid var(--formbraid-border); border-radius: var(--formbraid-radius-lg); padding: .75rem; min-width: 0; }
+.formbraid .formbraid-designer-node[data-selected="true"] { border-color: var(--formbraid-ring); }
+.formbraid .formbraid-designer-node-handle { justify-content: flex-start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 1.75rem; }
+.formbraid .formbraid-designer-field-preview { min-width: 0; pointer-events: none; }
+.formbraid .formbraid-designer-more > summary { cursor: pointer; }
+.formbraid .formbraid-designer-more > div { padding-top: 1rem; }
+.formbraid .formbraid-designer-errors { color: var(--formbraid-destructive); font-size: .75rem; margin-top: 1rem; overflow-wrap: anywhere; }
+.formbraid .formbraid-designer-errors p, .formbraid .formbraid-designer-property-error { margin: 0; }
+.formbraid .formbraid-designer-property-error { color: var(--formbraid-destructive); font-size: .75rem; }
+.formbraid .formbraid-designer-errors ul { padding-inline-start: 1rem; }
+.formbraid .formbraid-designer-errors small { display: block; }
 @container (max-width: 54rem) {
   .formbraid .formbraid-designer-panels { grid-template-columns: minmax(0, 1fr); }
+  .formbraid .formbraid-designer-grid { display: flex; }
 }
