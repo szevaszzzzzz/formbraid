@@ -2,9 +2,9 @@
 
 简洁而不简单的 React 表单设计器与渲染器。以极致轻量化为方向，让使用方在接入、使用和维护上尽量没有负担。具体取舍见[项目方向](./docs/first-release.md#0-项目方向与取舍)，支持范围见[首版设计](./docs/first-release.md)，开发顺序见 [TODO 计划](./TODO.md)。
 
-当前 `core` 已实现原生协议、JSON 存取、默认值、回填合并、基础校验与根字段规则求值；`renderer` 已实现八种基础字段、实例注册、栅格与分组布局、静态展示、单层子表单、根字段显隐 / 必填 / 只读联动，以及 `getValues / setValues / validate / reset`。示例可操作填写、只读、回填、重置、行增删重排和 PC/H5 自适应布局。设计器和 VForm 导入尚未实现；联动仅支持根作用域叶子字段，协议不接受行内 / 跨行联动及嵌套子表单。设计器与兼容包仍只有连通性占位。所有包为 private，npm 命名空间与开源许可待确认。
+当前 `core` 已实现原生协议、JSON 存取、默认值、回填合并、基础校验与根字段规则求值；`renderer` 已实现八种基础字段、实例注册、栅格与分组布局、静态展示、单层子表单、根字段显隐 / 必填 / 只读联动，以及 `getValues / setValues / validate / reset`。示例可操作填写、只读、回填、重置、行增删重排和 PC/H5 自适应布局。`designer` 已提供通用 UI 与三栏布局基础，示例站“设计器 UI”可操作标签页、提示和表单预览弹窗；字段添加、属性编辑和历史仍待实现，尚未导出 `FormDesigner`。VForm 导入仍为占位。联动仅支持根作用域叶子字段，协议不接受行内 / 跨行联动及嵌套子表单。所有包为 private，npm 命名空间与开源许可待确认。
 
-渲染器按需适配 shadcn/ui 的 Base UI 组件源码，沿用官方 Base Nova 样式与 Neutral 主题的颜色、尺寸、圆角、间距及状态样式；只为 `formbraid` 样式隔离、实例内弹层和表单集成做必要调整。CSS 独立输出，无全局 Preflight。日期代码在实际渲染日期字段时加载。来源、固定版本与 MIT 许可见 [THIRD_PARTY_NOTICES](./packages/renderer/THIRD_PARTY_NOTICES)，技术与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
+渲染器与设计器按需适配 shadcn/ui 的 Base UI 组件源码，沿用官方 Base Nova 样式与 Neutral 主题的颜色、尺寸、圆角、间距及状态样式；只为 `formbraid` 样式隔离、实例内弹层和表单集成做必要调整。CSS 独立输出，无全局 Preflight。日期代码在实际渲染日期字段时加载。来源、固定版本与 MIT 许可见[渲染器声明](./packages/renderer/THIRD_PARTY_NOTICES)和[设计器声明](./packages/designer/THIRD_PARTY_NOTICES)，技术与样式约束见[首版设计](./docs/first-release.md#3-技术与模块)。
 
 ## 开发
 
@@ -50,6 +50,7 @@ formbraid/
 │  ├─ renderer/              React 渲染器、字段与样式
 │  │  └─ src/
 │  │     ├─ FormRenderer.tsx 公开组件与实例入口
+│  │     ├─ ui.ts           按需公开的基础 UI 子入口
 │  │     ├─ types/          字段定义、ref / 事件契约与内部实例类型
 │  │     ├─ state/          字段注册、实例组装、祖先状态与 RHF 值控制
 │  │     ├─ components/     递归布局、子表单界面、字段与错误包装
@@ -64,7 +65,12 @@ formbraid/
 │  │        ├─ repeater.css 子表单布局与字段集成
 │  │        ├─ entry.js     库构建的 JS / CSS 桥接入口
 │  │        └─ css-module.ts 生成 CSS 公开子路径的空模块声明
-│  ├─ designer/              可视化设计器
+│  ├─ designer/              设计器 UI 基础；编辑能力待实现
+│  │  └─ src/
+│  │     ├─ index.ts        UI 与布局的公开导出
+│  │     ├─ components/     无编辑状态的 DesignerFrame
+│  │     ├─ ui/             Tabs、Tooltip、Dialog
+│  │     └─ style/          共享 CSS 聚合、新增 UI 样式、三栏布局与构建入口
 │  └─ compat-v3/             可选 VForm 导入
 └─ scripts/
    ├─ build-packages.mjs     清理产物、生成声明与四包 Vite 构建
@@ -74,13 +80,13 @@ formbraid/
 
 每个库包都有自己的 `src/`、`package.json` 和 `tsconfig.json`，构建后生成各自的 `dist/`。这是一个 Bun workspace：同一仓库内管理一个示例应用和四个可独立消费的包，共用依赖安装和检查入口。
 
-日期选择界面位于 `renderer/src/ui/date-picker.tsx`，接收 `Date / undefined`，负责弹层、日历和清空交互；`fields/date-field.tsx` 将其连接到表单字段协议，处理 `YYYY-MM-DD / null` 转换、字段属性、事件与无障碍关联。日期字段保留独立的懒加载入口。
+日期选择界面位于 `renderer/src/ui/date-picker.tsx`，接收 `Date / undefined`，负责弹层、日历和清空交互；`fields/date-field.tsx` 将其连接到表单字段协议，处理 `YYYY-MM-DD / null` 转换、字段属性、事件与无障碍关联。字段适配层保护鼠标点击的时序，让弹层或清空操作先完成，避免前一字段的失焦错误把按钮推离鼠标；UI 层只转发该事件。日期字段保留独立的懒加载入口。
 
-`state/field-registry.ts` 检查渲染定义与声明式属性描述；`state/instance.ts` 组装已解析协议、值上下文和字段索引；`state/form-values.ts` 在业务路径与 RHF 内部安全名称间转换，按稳定行 ID 映射子表单字段；`state/repeater-values.ts` 处理行增删重排与默认值，`state/errors.ts` 使用节点 ID 和完整路径区分各行错误。只读文案位于 `fields/display-value.ts`，接收字段节点和值，不读取实例。`shared/` 只保留跨职责使用的 JSON 与诊断函数。`ui/portal-container.ts` 负责实例内弹层容器，主题样式统一由 `style/` 管理。
+`state/field-registry.ts` 检查渲染定义与声明式属性描述；`state/instance.ts` 组装已解析协议、值上下文和字段索引；`state/form-values.ts` 在业务路径与 RHF 内部安全名称间转换，按稳定行 ID 映射子表单字段；`state/repeater-values.ts` 处理行增删重排与默认值，`state/errors.ts` 使用节点 ID 和完整路径区分各行错误。只读文案位于 `fields/display-value.ts`，接收字段节点和值，不读取实例。`shared/` 只保留跨职责使用的 JSON 与诊断函数。`ui/root.tsx` 的 `UiRoot` 创建主题作用域与实例弹层容器，`ui/portal-container.ts` 传递容器上下文；`FormRenderer` 和 `DesignerFrame` 共同复用，主题样式统一由 `style/` 管理。
 
 `renderer` 按功能命名，与 `designer` 对应；其 npm 包名为 `@formbraid/renderer`，表示面向 React 的渲染器。目录名用于仓库导航，宿主的导入路径由包内 `package.json` 的 `name` 与 `exports` 决定。
 
-后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前已验证核心与渲染器的真实压缩包独立消费，发布前仍需完成设计器和兼容能力，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
+后续计划分别发布渲染器 `@formbraid/renderer`、设计器 `@formbraid/designer` 及共享的 `@formbraid/core`，兼容包按需提供。当前已验证核心、渲染器和设计器 UI 基础的真实压缩包独立消费，发布前仍需完成设计器编辑和兼容能力，并确认 npm 命名空间、许可和版本策略，见 [TODO 的发布准备](./TODO.md#8-p2--发布准备)。
 
 ## 核心协议
 
@@ -190,21 +196,39 @@ export function Example() {
 
 ### 独立消费与体积基线
 
-验证于 2026-10-22，以下为根字段联动实现后的最新基线：先构建库，在 core / renderer 包目录分别执行 `bun pm pack`，将真实 tarball 离线安装到仓库外 React 工程。未发布的 core 使用宿主的本地 tarball override 解析 renderer 的同版本依赖；没有工作区链接、源码 alias、Tailwind 或额外 CSS 模块声明。严格类型检查（含 CSS 副作用导入）、生产构建、根字段联动、逐字段校验、子表单共存、回填重置、宽窄容器、样式隔离和日期分块的浏览器检查均通过。
+验证于 2026-10-23，以下为通用 UI 公开入口拆分后的最新基线：先构建库，在包目录执行 `bun pm pack`，将真实 tarball 离线安装到仓库外 React 工程。未发布的工作区依赖使用本地 tarball override 解析；没有工作区链接、源码 alias、Tailwind 或额外 CSS 模块声明。基础填报仅导入 renderer 与其 CSS；本轮同时验证设计器 UI 的公开类型、生产构建、弹层、宽窄容器和样式隔离。
 
 固定表单包含姓名、年龄、城市下拉和提醒开关；同一生产构建增加一个日期字段进行比较。Bun 1.4.3、Node.js 24.22.0、Vite 8.3.4，目标 ES2022，生产压缩；React / React DOM / Scheduler 单列。下表单位为十进制 kB，gzip 使用 Node zlib level 9，多个文件分别压缩后求和，不含 HTML、源码映射和开发服务资源。
 
 | 资源 | minified kB | gzip kB | 加载时机 |
 |---|---:|---:|---|
-| 表单、core、运行依赖与最小宿主代码（含共享运行码） | 260.20 | 87.56 | 初始 |
+| 表单、core、运行依赖与最小宿主代码（含共享运行码） | 260.56 | 87.78 | 初始 |
 | React / React DOM / Scheduler | 218.76 | 67.39 | 初始 |
-| 基础表单 JS 合计 | 478.96 | 154.94 | 初始 |
+| 基础表单 JS 合计 | 479.32 | 155.16 | 初始 |
 | 库 CSS | 74.49 | 7.74 | 初始共享入口 |
-| 日期 JS 增量 | 101.39 | 31.39 | 实际渲染日期字段时 |
+| 日期 JS 增量 | 101.48 | 31.40 | 实际渲染日期字段时 |
 
-浏览器请求确认，基础表单不加载日期块；加入日期字段后仅增加该 JS 块，CSS 共用入口。独立安装包含 42 个包（含验证用 Vite / TypeScript 开发依赖）；renderer 仍有 6 项直接运行依赖，React / React DOM 为 peer，布局、子表单和联动没有新增依赖。Lucide 提供官方图标，`tw-animate-css` 仅作为工作区构建依赖，不要求宿主安装。日期依赖随包安装，运行代码按需加载；非日期内置字段、布局、子表单与联动求值当前静态接入。
+浏览器请求确认，基础表单不加载日期块；加入日期字段后仅增加该 JS 块，CSS 共用入口。core / renderer 的独立安装为 42 个包，加入 designer UI 后为 43 个包（均含验证用 Vite / TypeScript 开发依赖）；renderer 仍有 6 项直接运行依赖，React / React DOM 为 peer。设计器复用已有 Base UI 与 Lucide，本阶段移除尚未使用的 dnd kit / Zustand 声明，后续实现对应能力时再接入。`tw-animate-css` 仅作为工作区构建依赖，不要求宿主安装。日期依赖随包安装，运行代码按需加载；非日期内置字段、布局、子表单与联动求值当前静态接入。
 
-对齐官方样式后的基线为基础 JS gzip 151.14 kB、CSS gzip 6.84 kB；布局阶段升至 151.92 / 7.39 kB，目录整理后为 151.93 / 7.39 kB。单层子表单阶段升至 154.49 / 7.74 kB，较上次分别增加约 2.56 / 0.35 kB，来自行数据映射、行操作、逐行错误 / 焦点处理、表格与卡片界面及样式。根字段联动阶段基础 JS gzip 为 154.94 kB，增加约 0.45 kB，来自共享规则求值、条件源订阅和有效状态合成；CSS 仍为 7.74 kB，日期块仍为 31.39 kB。宿主与分块组织也可能带来少量差异。此处记录实际成本，不代表已达成最终体积预算；填报产物与依赖树均不含设计器、兼容模块、拖拽或 Zustand。
+对齐官方样式后的基线为基础 JS gzip 151.14 kB、CSS gzip 6.84 kB；布局阶段升至 151.92 / 7.39 kB，目录整理后为 151.93 / 7.39 kB。单层子表单阶段升至 154.49 / 7.74 kB，较上次分别增加约 2.56 / 0.35 kB，来自行数据映射、行操作、逐行错误 / 焦点处理、表格与卡片界面及样式。根字段联动阶段基础 JS gzip 为 154.94 kB，增加约 0.45 kB，来自共享规则求值、条件源订阅和有效状态合成。通用 UI 公开入口拆分后为 155.16 kB，较上一轮约增 0.22 kB，包含 UI 根容器抽取、入口与分块组织的变化；renderer CSS 字节未变。宿主与分块组织也可能带来少量差异。此处记录实际成本，不代表已达成最终体积预算；基础填报的模块图不包含设计器、兼容模块、拖拽或 Zustand。
+
+## 设计器 UI 基础
+
+当前提供可复用的界面基础，`FormDesigner` 的 Schema 编辑接口仍待实现。
+
+| 公开入口 | 当前内容 |
+|---|---|
+| `@formbraid/renderer/ui` | `UiRoot`、按钮、输入、多行、Checkbox / Switch、Select、Card、Separator；供跨包复用，不引入表单状态代码 |
+| `@formbraid/designer` | `DesignerFrame`、Tabs / Tooltip / Dialog 及其组合部件 |
+| `@formbraid/designer/styles.css` | 已包含 renderer 的共享样式，再加设计器 UI 与布局；混合使用时只需这一次 CSS 导入 |
+
+`DesignerFrame` 接收 `toolbar / palette / children / inspector` 四个 React 内容槽，分别放置顶部、左栏、画布区和右栏；`labels` 可覆盖三个区域的默认名称。它提供 `UiRoot`、TooltipProvider 和面板排列，不保存 Schema、选中状态或历史。宽容器为三栏，窄容器按原 DOM 顺序改为单列，方便检查组件；这不表示已实现 H5 设计器。
+
+Tabs 支持横向 / 纵向和 `default / line` 样式，沿用 Base UI 的默认手动激活方式，也可通过 `TabsList.activateOnFocus` 设置。Dialog 支持受控 / 非受控打开、焦点管理与嵌套，使用 `DialogTitle / DialogDescription` 提供可访问名称与说明。独立组合这些 UI 时用 `UiRoot` 包裹，Tooltip 另需 TooltipProvider；`DesignerFrame` 已提供这两层。它们的弹层留在相应实例内，样式统一放在包的 `style/`，主题值仅由 renderer 维护。
+
+示例站点击“设计器 UI”才加载示例模块；左侧按钮切换渲染器预览，右侧演示控件自身状态，预览弹窗复用真实 FormRenderer。长表单预览初始聚焦标题，校验失败后聚焦首个错误字段。它们不修改 Schema，也未提供字段添加、属性编辑或撤销重做操作。
+
+同一工具与压缩条件下，三栏、Tabs / Tooltip / Dialog 和基础填报组成的独立 UI 验证宿主，初始 JS 为 525.00 kB / gzip 168.82 kB（含上述 React 块），CSS 为 91.37 / 9.33 kB；相比基础填报，分别约增 gzip 13.66 / 1.59 kB。该宿主在打开弹窗后挂载日期字段，另请求 89.42 / 27.37 kB 的日期块；部分弹层依赖已在初始 UI 中共享。此为通用 UI 阶段的验证成本，完整设计器仍需随编辑功能复测。单独消费 `renderer/ui` 的模块图无 core、RHF、日期或设计器代码。
 
 ## Vite 配置与构建流程
 
@@ -230,7 +254,7 @@ flowchart TB
 
 TypeScript CLI 负责类型检查与 `.d.ts` 声明生成，Vite 负责 JavaScript 和 CSS 构建。`build-packages.mjs` 先清空四个库的整个 `dist/`，再调用 `tsc -b --force` 生成声明，最后逐包执行 Vite 构建；强制生成避免增量缓存误判产物仍存在，完整清理同时移除迁移前的旧声明、旧目录和旧动态分块。日常 `bun run check` 继续使用增量类型检查。
 
-渲染器的 `src/style/entry.js` 引入 `style/index.css` 并转发公开 JS 入口，公开类型从 `src/index.ts` 生成；`style/css-module.ts` 为 CSS 子路径生成不包含运行时导入的空模块声明。公开映射仍是 `@formbraid/renderer/styles.css`，分别指向 `dist/style.css` 与 `dist/style/css-module.d.ts`；宿主无需配置 Tailwind 或补充类型声明。
+渲染器与设计器的 `src/style/entry.js` 引入本包 `style/index.css` 并转发公开 JS 入口，公开类型从 `src/index.ts` 生成；`style/css-module.ts` 为 CSS 子路径生成不包含运行时导入的空模块声明。渲染器额外以 `src/ui.ts` 构建 `@formbraid/renderer/ui` 子入口，与主入口共享 UI 代码和弹层上下文。共享分块由构建生成，宿主只使用公开入口。两包的 `styles.css` 分别指向各自 `dist/style.css` 与 CSS 类型声明；设计器 CSS 构建时聚合渲染器样式，宿主无需配置 Tailwind 或补充类型声明。
 
 | 要修改什么 | 对应配置 |
 |---|---|

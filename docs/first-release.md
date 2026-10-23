@@ -46,7 +46,7 @@ PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主
 
 ### 技术栈图
 
-下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器仍待后续阶段。
+下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；渲染器和设计器通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器编辑能力仍待后续阶段。
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,7 @@ flowchart TB
     Build["开发与编译（已接通）<br/>Vite：开发服务 / JavaScript 与 CSS<br/>TypeScript CLI：类型检查 / 声明生成"]
     UI["界面基础（已接通）<br/>React / React DOM / Base UI<br/>shadcn/ui：按需适配组件源码<br/>独立 CSS / CSS Variables"]
     Fill["基础填报与校验（已实现）<br/>React Hook Form 保存当前值<br/>core / Valibot 执行校验"]
-    Editing["设计器（待实现）<br/>Zustand / dnd kit"]
+    Editing["设计状态与拖拽（待实现）<br/>计划使用 Zustand / dnd kit"]
     Dates["日期字段（已实现）<br/>DayPicker / date-fns<br/>按需加载"]
     Tools --> Build
     Build --> UI
@@ -67,13 +67,15 @@ flowchart TB
 
 工具和依赖版本以各工作区 `package.json`、[锁文件](../bun.lock)为准。
 
-渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。来源、固定提交和许可随 [THIRD_PARTY_NOTICES](../packages/renderer/THIRD_PARTY_NOTICES) 一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
+渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。设计器复用公开的渲染器 UI，并增加 Tabs、Tooltip、Dialog，固定同一 shadcn 提交；Tabs 的方向属性选择器适配当前 Base UI，保留其键盘行为。来源、固定提交和许可随[渲染器声明](../packages/renderer/THIRD_PARTY_NOTICES)和[设计器声明](../packages/designer/THIRD_PARTY_NOTICES)一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
 
 接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与 Neutral 主题。颜色、宽高、内外边距、圆角、焦点和禁用等状态样式沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
 
-库样式统一放在 `renderer/src/style/`：`index.css` 仅负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`entry.js` 桥接库 JS 与 CSS 构建，`css-module.ts` 生成 CSS 公开子路径所需的空模块声明。随库构建输出 CSS，宿主仍从 `@formbraid/renderer/styles.css` 导入，无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
+库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 仅负责三栏排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
 
-`ui/` 维护基础组件与 `portal-container.ts` 弹层容器上下文，不读取 Schema 或表单实例；`fields/` 负责字段适配及只读格式化；`state/` 负责字段注册、实例组装、祖先状态与 RHF 值映射和控制；跨职责使用的 JSON / 诊断函数放在 `shared/`。按职责归类，不为文件数量或行数机械拆分模块。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
+两包各用 `style/entry.js` 桥接库 JS 与 CSS 构建，`style/css-module.ts` 生成 CSS 公开子路径所需的空模块声明。独立填报导入 `@formbraid/renderer/styles.css`；使用设计器 UI 或混合使用时导入 `@formbraid/designer/styles.css`，它已包含共享样式。宿主无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
+
+`ui/` 维护基础组件、`UiRoot` 与 `portal-container.ts` 弹层容器上下文，不读取 Schema 或表单实例；`fields/` 负责字段适配及只读格式化；`state/` 负责字段注册、实例组装、祖先状态与 RHF 值映射和控制；跨职责使用的 JSON / 诊断函数放在 `shared/`。渲染器和设计器共用 UiRoot 主题与实例内弹层机制，设计器通过 `@formbraid/renderer/ui` 复用按钮、输入、选择与 Card 等公开组件。渲染器以多入口构建共享代码，确保主入口与 UI 子入口使用同一弹层上下文。按职责归类，不为文件数量或行数机械拆分模块。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
 
 依赖选型随实际功能与成本复核，清理未使用或职责重复的依赖。通用 UI 按组件使用其公开入口；日期等较重能力若增加普通表单成本，应调整导入或加载方式，并保持默认接入简单。库构建外置依赖只是交付方式，验收仍计入宿主最终加载的依赖代码与 CSS。
 
@@ -100,7 +102,7 @@ flowchart TB
     Compat --> Core
 ```
 
-示例工作区声明四包依赖，当前页面演示 core 与 renderer；设计器和兼容包仍为骨架。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
+示例工作区声明四包依赖，当前页面演示 core、renderer 与设计器 UI；设计器示例模块按导航懒加载，兼容包仍为骨架。业务项目只需要填写时，接入 `renderer` 对应的 `@formbraid/renderer` 及其 `core` 依赖即可；设计器和旧 JSON 转换工具按需加入。包依赖图描述组件库分层，Vite 所在的构建工具层负责将这些模块生成产物。
 
 | 包 | 职责与依赖 |
 |---|---|
@@ -109,7 +111,7 @@ flowchart TB
 | `@formbraid/designer` | 字段面板、画布、属性和编辑历史；依赖 core 与 renderer |
 | `@formbraid/compat-v3` | 可选旧 JSON 转换与诊断；依赖 core，不依赖旧 Vue 运行环境 |
 
-核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源，Zustand 只管理设计状态，每个实例独立创建状态。编辑操作支持撤销重做，不额外发布通用命令引擎、服务总线或工作流平台。
+核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源；设计状态与拖拽后续计划使用 Zustand / dnd kit，在对应能力实现时再加入依赖。设计状态按实例创建，编辑操作需支持撤销重做，不额外发布通用命令引擎、服务总线或工作流平台。
 
 ### 字段扩展
 
@@ -318,11 +320,23 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 
 `onValuesChange` 唯一载荷为 `{values, changedPaths, origin}`：独立值快照、完整业务路径数组的列表、`user / hydrate / reset` 来源。根字段编辑报告 binding.path，行内字段编辑报告包含当前数字行下标的完整路径；行新增、删除、重排和显式数组回填 / 重置报告子表单绑定路径。一次操作的多个变化路径按 Schema 深度优先的文档顺序排列。初始化、业务值无变化的操作及仅状态变化不发事件；即使数组业务值相同，显式数组回填仍重建行 ID。
 
-日期字段使用本地日历日期格式化为 YYYY-MM-DD，不执行 UTC 转换；选择界面遵守 props.min / max。日期块在字段实际渲染时加载，基础表单不请求 DayPicker / date-fns 代码。主题与弹层位于实例根内，CSS 限定在 formbraid 范围；CSS 子路径有独立空模块类型声明，无需宿主配置 Tailwind 或补充样式模块声明。
+日期字段使用本地日历日期格式化为 YYYY-MM-DD，不执行 UTC 转换；选择界面遵守 props.min / max。字段适配层延后日期触发 / 清空按钮的鼠标焦点转移，先执行 click，避免失焦错误插入导致按钮移位；UI 仅转发事件，键盘仍使用控件原有焦点行为。日期块在字段实际渲染时加载，基础表单不请求 DayPicker / date-fns 代码。主题与弹层位于实例根内，CSS 限定在 formbraid 范围；CSS 子路径有独立空模块类型声明，无需宿主配置 Tailwind 或补充样式模块声明。
 
 类型检查始终生效，自定义字段先检查 JSON 合法性再执行同步 `validate`。填写规则仅对有效可见字段执行，祖先或终端隐藏均算隐藏；只读、禁用字段保留值，仍参与类型及可见字段的填写规则校验。`validate()` 的校验和返回值来自同一快照，失败不得提交。
 
 统一诊断为 `{code, severity, message, path, nodeId?}`，`severity` 为 `error / warning`，`path` 相对于当前 API 输入或值快照；可定位到节点时提供 `nodeId`。Schema、注册、回填和导入错误均需有位置，内部异常不直接作为用户文案。
+
+### 设计器 UI 基础（已实现）
+
+`@formbraid/designer` 当前导出 `DesignerFrame`、Tabs、Tooltip、Dialog 及其组合部件。它们提供通用布局与交互，不构成 Schema 编辑 API。已有按钮、输入、选择、Card 等通过 `@formbraid/renderer/ui` 公开入口复用；独立使用弹层时放在 `UiRoot` 中，Tooltip 还需 TooltipProvider。DesignerFrame 已提供这两层容器。
+
+| DesignerFrame 属性 | 当前行为 |
+|---|---|
+| `toolbar / palette / children / inspector` | 必填 React 内容，分别位于顶部、左栏、中栏和右栏 |
+| `labels` | 可选 `{palette?, canvas?, inspector?}`，覆盖区域名称；默认“字段 / 画布 / 属性” |
+| 其余原生 div 属性 | 透传至 UiRoot，包含 className、style、ref 和无障碍属性 |
+
+三个面板具有独立的无障碍名称，宽容器三栏、窄容器按 DOM 顺序单列。DesignerFrame 不持有 Schema、选中、拖拽或历史，也不会修改子 FormRenderer 的值。新增通用组件沿用 Base UI 的受控 / 非受控、render 组合、状态 className 和焦点契约；Tabs 支持水平 / 纵向，TabsList 支持 `default / line` 与 `activateOnFocus`。DialogContent 默认显示关闭按钮，可设置 `showCloseButton / closeLabel`；DialogFooter 可通过同名属性追加关闭操作。
 
 ### 设计器与导入接口（待实现）
 
