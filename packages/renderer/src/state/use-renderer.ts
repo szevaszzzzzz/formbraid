@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { evaluateRules } from '@formbraid/core';
 import type { DataPath, Device, Diagnostic, JsonObject, JsonValue, ValueValidationResult } from '@formbraid/core';
 import type { FormRendererHandle, FormRendererProps, ValuesChange } from '../types/renderer';
 import type { RendererField, RendererInstance, RendererRepeater } from '../types/instance';
@@ -9,6 +10,7 @@ import { currentFields, fromFormValues, readValue, repeaterRows, rowIds, toFormV
 import { fieldError, repeaterError } from './errors';
 import { editRows } from './repeater-values';
 import type { RowEdit } from './repeater-values';
+import { resolveNodeState } from './node-state';
 
 /** 只检查自有数据属性，不执行未经验证的补丁访问器。 */
 function patchesArray(input: unknown, path: string[]): boolean {
@@ -28,7 +30,12 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
   const { context } = instance;
   const [initial] = useState(() => toFormValues(context.getInitialValues(), instance));
   const form = useForm<Record<string, unknown>>({ defaultValues: initial, shouldUnregister: false });
-  const structure = useWatch({ control: form.control, name: instance.repeaters.map(entry => entry.key), exact: true, disabled: instance.repeaters.length === 0 });
+  // Schema 在实例内固定，订阅名称也保持稳定，避免对象值导致重复重连。
+  const [watchedKeys] = useState(() => {
+    const sourceIds = new Set(instance.schema.rules?.map(rule => rule.when.fieldId));
+    return [...instance.repeaters.map(entry => entry.key), ...[...instance.fieldById.values()].filter(field => sourceIds.has(field.node.id)).map(field => field.key)];
+  });
+  const structure = useWatch({ control: form.control, name: watchedKeys, exact: true, disabled: watchedKeys.length === 0 });
   const [errors, setErrors] = useState<Diagnostic[]>([]);
   const currentErrors = useRef<Diagnostic[]>([]);
   const inputs = useRef(new Map<string, HTMLElement>());
@@ -38,7 +45,16 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
   const currentOptions = useRef({ props, device });
   currentOptions.current = { props, device };
 
-  function liveFields() { return currentFields(form.getValues(), instance); }
+  function liveFields() {
+    const encoded = form.getValues();
+    const fields = currentFields(encoded, instance);
+    if (!instance.schema.rules?.length) return fields;
+    const effects = evaluateRules(instance.schema, fromFormValues(encoded, instance));
+    return fields.map(field => {
+      const effect = effects.get(field.node.id);
+      return effect ? { ...field, state: resolveNodeState(field.node, field.parentState, effect) } : field;
+    });
+  }
   function resolveField(key: string) { return liveFields().find(field => field.key === key); }
   function getValues(): JsonObject { return fromFormValues(form.getValues(), instance); }
 
@@ -220,6 +236,8 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
     element?.focus();
   }, [structure]);
 
-  return { form, fields: liveFields(), errors, handle, inputs, change, blur, renderFailed, canEdit, editRepeater,
+  const fields = liveFields();
+  const fieldById = new Map(fields.filter(field => instance.fieldById.has(field.node.id)).map(field => [field.node.id, field]));
+  return { form, fields, fieldById, errors, handle, inputs, change, blur, renderFailed, canEdit, editRepeater,
     rowsFor: (entry: RendererRepeater) => repeaterRows(form.getValues(), entry) };
 }

@@ -25,9 +25,9 @@ export function NodesView({ nodes, ...props }: NodesViewProps) {
 }
 
 function NodeView({ node, ...props }: Omit<NodesViewProps, 'nodes'> & { node: SchemaNode }) {
-  if (!isNodeVisible(node, props.device)) return null;
-  if (node.kind === 'field') return <FieldView entry={(props.row?.fieldById ?? props.instance.fieldById).get(node.id)!} controller={props.controller}
+  if (node.kind === 'field') return <FieldView entry={(props.row?.fieldById ?? props.controller.fieldById).get(node.id)!} controller={props.controller}
     schema={props.instance.schema} prefix={props.prefix} device={props.device} readOnly={props.readOnly} descriptionId={props.descriptionId} />;
+  if (!isNodeVisible(node, props.device)) return null;
   if (node.kind === 'collection') return <RepeaterView entry={props.instance.repeaterById.get(node.id)!} controller={props.controller}
     prefix={props.prefix} device={props.device} readOnly={props.readOnly}
     renderNodes={(nodes, row, descriptionId) => <NodesView nodes={nodes} {...props} row={row} descriptionId={descriptionId} />} />;

@@ -42,7 +42,7 @@ export function FieldView({ entry, controller, schema, prefix, device, readOnly,
   const helpId = `${id}-help`;
   const errorId = `${id}-error`;
   const describedBy = [descriptionId, node.label?.help ? helpId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
-  const required = node.validation?.required === true;
+  const required = entry.state.required;
   const value = field.value as JsonValue | undefined;
   const effectiveReadOnly = readOnly || entry.state.readOnly;
   const textReadOnly = effectiveReadOnly && !node.component.includes(':');

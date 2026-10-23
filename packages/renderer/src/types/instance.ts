@@ -8,6 +8,7 @@ export interface RendererField {
   node: FieldNode;
   definition: FieldDefinition<FieldComponent>;
   state: RendererNodeState;
+  parentState?: RendererNodeState;
   path: DataPath;
 }
 

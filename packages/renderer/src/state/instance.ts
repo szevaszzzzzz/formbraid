@@ -4,7 +4,6 @@ import { builtinFields } from '../fields/builtins';
 import type { FieldComponent, FieldDefinition } from '../types/field';
 import type { FormRendererProps } from '../types/renderer';
 import type { RendererBinding, RendererField, RendererInstance, RendererRepeater } from '../types/instance';
-import { rendererError } from '../shared/diagnostics';
 import { snapshot } from '../shared/json';
 import { registerFields } from './field-registry';
 import { resolveNodeState } from './node-state';
@@ -19,9 +18,6 @@ export function createRendererInstance(props: FormRendererProps): { instance: Re
       ? { ...error, path: ['options', 'fields', ...error.path.slice(2), 'component'] }
       : error) };
   const schema = parsed.schema;
-  const unsupported: Diagnostic[] = [];
-  if (schema.rules?.length) unsupported.push(rendererError('renderer.unsupported_rules', '当前渲染阶段尚不支持联动规则。', ['rules']));
-  if (unsupported.length) return { instance: null, errors: unsupported };
   const created = createValueContext(schema, props.initialValues, { fields: registered.fields });
   if (created.context === null) return { instance: null, errors: created.errors };
   const definitions = new Map<string, FieldDefinition<FieldComponent>>(builtinFields.map(field => [field.component, field]));
@@ -43,6 +39,7 @@ export function createRendererInstance(props: FormRendererProps): { instance: Re
       else if (node.kind === 'field') {
         const field: RendererField = {
           kind: 'field', key: `f${scopeFields.length}`, node, definition: definitions.get(node.component)!, state, path: [...node.binding.path],
+          ...(parent ? { parentState: parent } : {}),
         };
         scopeFields.push(field);
         target.push(field);
