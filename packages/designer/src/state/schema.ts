@@ -6,6 +6,8 @@ import type { PaletteItem } from './catalog';
 
 export const emptySchema: Schema = { format: 'formbraid', schemaVersion: '1.0.0', nodes: [] };
 export interface NodeEntry { node: SchemaNode; parent: SchemaNode | null; scopeId: string | null }
+/** index 相对于编辑前的目标 children；根级使用 parentId: null。 */
+export interface NodePosition { parentId: string | null; index: number }
 export type NodeEdit = (node: SchemaNode) => SchemaNode;
 
 export function designerError(message: string, path: Diagnostic['path'] = []): Diagnostic {
@@ -50,6 +52,13 @@ export function insertionError(target: NodeEntry | null, component: PaletteItem[
   if (component === 'grid-column' && target?.node.component !== 'grid') return '栅格列只能添加到栅格内。';
   if (component === 'repeater' && target !== null && (target.scopeId !== null || target.node.kind === 'collection')) return '子表单行内不支持嵌套子表单。';
   return undefined;
+}
+
+export function insertionErrorAt(schema: Schema, position: NodePosition, component: PaletteItem['component'], index: ReadonlyMap<string, NodeEntry> = indexNodes(schema)): string | undefined {
+  const target = position.parentId === null ? null : index.get(position.parentId);
+  const children = target === null ? schema.nodes : target && 'children' in target.node ? target.node.children : undefined;
+  if (target === undefined || !children || !Number.isInteger(position.index) || position.index < 0 || position.index > children.length) return '添加位置已失效，请重新选择。';
+  return insertionError(target, component);
 }
 
 function unique(stem: string, occupied: ReadonlySet<string>): string {
