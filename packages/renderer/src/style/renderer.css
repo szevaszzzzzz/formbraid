@@ -6,11 +6,15 @@
 .formbraid svg { display: block; vertical-align: middle; }
 
 .formbraid { background: var(--formbraid-background); color: var(--formbraid-foreground); font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; font-size: 14px; line-height: 1.5; }
-.formbraid-renderer { min-width: 0; --formbraid-field-gap: 1.5rem; }
+.formbraid-renderer { min-width: 0; }
+
+/* Shared by the renderer and design canvas; every form owns its density. */
+.formbraid-layout { --formbraid-field-gap: 1.5rem; --formbraid-grid-gap: 16px; }
+.formbraid-layout[data-density="compact"], .formbraid[data-density="compact"] { --formbraid-field-gap: 1rem; }
 
 /* FormBraid owns field layout; control appearance is maintained in ui.css. */
 .formbraid .formbraid-node-list { display: flex; flex-direction: column; gap: var(--formbraid-field-gap); min-width: 0; }
-.formbraid .formbraid-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); min-width: 0; }
+.formbraid .formbraid-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: var(--formbraid-grid-gap); min-width: 0; }
 .formbraid .formbraid-grid-column { grid-column: span var(--formbraid-column-span, 24); min-width: 0; }
 .formbraid .formbraid-grid[data-device="mobile"] { grid-template-columns: minmax(0, 1fr); }
 .formbraid .formbraid-grid[data-device="mobile"] > .formbraid-grid-column { grid-column: 1 / -1; }
@@ -41,5 +45,4 @@
 .formbraid .formbraid-configuration-error p { margin: 0 0 .5rem; color: var(--formbraid-destructive); font-weight: 600; }
 .formbraid .formbraid-configuration-error ul { margin: 0; padding-inline-start: 1.25rem; }
 .formbraid .formbraid-configuration-error small { display: block; color: var(--formbraid-muted-foreground); }
-.formbraid[data-density="compact"] { --formbraid-field-gap: 1rem; }
 @media (prefers-reduced-motion: reduce) { .formbraid *, .formbraid *::before, .formbraid *::after { transition-duration: 0s !important; animation-duration: 0s !important; } }

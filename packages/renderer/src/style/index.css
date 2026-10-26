@@ -6,5 +6,6 @@
 @import "./ui.css";
 @import "./renderer.css";
 @import "./repeater.css";
+@import "./sizing.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -29,8 +29,8 @@ function Renderer({ instance, props, forwardedRef }: {
     !instance.repeaters.some(entry => entry.state.visible[device] && repeaterError(error, entry)));
   useImperativeHandle(forwardedRef, () => controller.handle, [controller.handle]);
   return (
-    <UiRoot ref={setRoot} className={`formbraid-renderer ${props.className ?? ''}`} style={props.style}
-      data-device={device} data-mode={props.mode ?? 'edit'} data-density={instance.schema.settings?.density ?? 'comfortable'}>
+    <UiRoot ref={setRoot} className={`formbraid-renderer formbraid-layout ${props.className ?? ''}`} style={props.style}
+      data-device={device} data-mode={props.mode ?? 'edit'} data-density={instance.schema.settings?.density ?? 'comfortable'} data-size={instance.schema.settings?.size ?? 'default'}>
       {instance.schema.nodes.length === 0 && <p className="formbraid-empty-form">当前表单没有字段。</p>}
       <div className="formbraid-node-list"><NodesView nodes={instance.schema.nodes} instance={instance} controller={controller}
         prefix={prefix} device={device} readOnly={props.mode === 'readOnly'} /></div>

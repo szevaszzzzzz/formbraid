@@ -11,6 +11,7 @@ import { Button, buttonVariants } from './button';
 import { usePortalContainer } from './portal-container';
 
 export interface DatePickerProps extends Omit<ComponentProps<'button'>, 'children' | 'value' | 'defaultValue' | 'onChange'> {
+  size?: 'sm' | 'default' | 'lg';
   value: Date | undefined;
   onValueChange(value: Date | undefined): void;
   min?: Date | undefined;
@@ -54,6 +55,7 @@ export function DatePicker({
   max,
   placeholder = '请选择日期',
   disabled,
+  size = 'default',
   className = '',
   onMouseDown,
   ...triggerProps
@@ -68,14 +70,15 @@ export function DatePicker({
   }
 
   return (
-    <div className="formbraid-control-row">
+    <div className="formbraid-control-row" data-form-size={size}>
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger
           {...triggerProps}
           onMouseDown={onMouseDown}
           type="button"
           disabled={disabled}
-          className={`${buttonVariants({ variant: 'outline' })} formbraid-date-trigger ${className}`}
+          data-form-size={size}
+          className={`${buttonVariants({ variant: 'outline', size })} formbraid-date-trigger ${className}`}
         >
           <span data-placeholder={value === undefined || undefined}>
             {value === undefined ? placeholder : format(value, 'yyyy-MM-dd')}
@@ -104,7 +107,7 @@ export function DatePicker({
       </Popover.Root>
       {value !== undefined && <Button
         variant="ghost"
-        size="sm"
+        size={size === 'lg' ? 'lg' : 'sm'}
         disabled={disabled}
         aria-label="清空日期"
         aria-describedby={triggerProps['aria-labelledby']}

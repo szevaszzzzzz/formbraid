@@ -15,11 +15,11 @@ export function RadioField(field: FieldRenderProps) {
     <RadioGroup value={field.value as ChoiceValue | null} onValueChange={value => field.onChange(value)}
       disabled={field.disabled} readOnly={field.readOnly} onBlur={event => leaveGroup(event, field)}
       aria-required={field.required} aria-invalid={!!field.error} aria-labelledby={field.labelledBy} aria-describedby={field.describedBy}
-      className="formbraid-choices" data-orientation={field.props.orientation ?? 'horizontal'}>
+      className="formbraid-choices" data-form-size={field.size} data-orientation={field.props.orientation ?? 'horizontal'}>
       {field.choices.length === 0 && <span className="formbraid-muted">暂无可选项</span>}
       {field.choices.map((item, index) => (
         <label className="formbraid-choice" key={`${typeof item.value}:${item.value}`}>
-          <RadioItem value={item.value} disabled={item.disabled} aria-invalid={!!field.error} ref={index === firstEnabled ? field.inputRef : undefined} />
+          <RadioItem value={item.value} data-form-size={field.size} disabled={item.disabled} aria-invalid={!!field.error} ref={index === firstEnabled ? field.inputRef : undefined} />
           <span>{item.label}</span>
         </label>
       ))}
@@ -31,13 +31,13 @@ export function CheckboxField(field: FieldRenderProps) {
   const selected = field.value as ChoiceValue[];
   const firstEnabled = field.choices.findIndex(item => !item.disabled);
   return (
-    <div role="group" className="formbraid-choices" data-orientation={field.props.orientation ?? 'horizontal'}
+    <div role="group" className="formbraid-choices" data-form-size={field.size} data-orientation={field.props.orientation ?? 'horizontal'}
       aria-labelledby={field.labelledBy} aria-describedby={field.describedBy} aria-invalid={!!field.error}
       onBlur={event => leaveGroup(event, field)}>
       {field.choices.length === 0 && <span className="formbraid-muted">暂无可选项</span>}
       {field.choices.map((item, index) => (
         <label className="formbraid-choice" key={`${typeof item.value}:${item.value}`}>
-          <Checkbox checked={selected.some(value => Object.is(value, item.value))} disabled={field.disabled || item.disabled} aria-invalid={!!field.error}
+          <Checkbox checked={selected.some(value => Object.is(value, item.value))} data-form-size={field.size} disabled={field.disabled || item.disabled} aria-invalid={!!field.error}
             readOnly={field.readOnly} ref={index === firstEnabled ? field.inputRef : undefined}
             onCheckedChange={checked => field.onChange(checked
               ? [...selected, item.value]
@@ -52,10 +52,10 @@ export function CheckboxField(field: FieldRenderProps) {
 export function SelectField(field: FieldRenderProps) {
   const value = field.value as ChoiceValue | null;
   return (
-    <div className="formbraid-control-row">
+    <div className="formbraid-control-row" data-form-size={field.size}>
       <Select<ChoiceValue> items={field.choices} value={value} onValueChange={field.onChange}
         disabled={field.disabled} readOnly={field.readOnly}>
-        <SelectTrigger id={field.id} ref={field.inputRef} onBlur={field.onBlur}
+        <SelectTrigger id={field.id} ref={field.inputRef} size={field.size === 'sm' ? 'sm' : 'default'} data-form-size={field.size} onBlur={field.onBlur}
           aria-labelledby={field.labelledBy} aria-describedby={field.describedBy} aria-required={field.required} aria-invalid={!!field.error}>
           <SelectValue placeholder={typeof field.props.placeholder === 'string' ? field.props.placeholder : '请选择'}>
             {selected => selected === null
@@ -68,7 +68,7 @@ export function SelectField(field: FieldRenderProps) {
           {field.choices.length === 0 && <div className="formbraid-empty-options">暂无可选项</div>}
         </SelectContent>
       </Select>
-      {field.props.clearable !== false && value !== null && <Button variant="ghost" size="sm" disabled={field.disabled || field.readOnly}
+      {field.props.clearable !== false && value !== null && <Button variant="ghost" size={field.size === 'lg' ? 'lg' : 'sm'} disabled={field.disabled || field.readOnly}
         aria-label="清空选择" aria-describedby={field.labelledBy} onClick={() => { field.onChange(null); field.onBlur(); }}>清空</Button>}
     </div>
   );
@@ -76,8 +76,8 @@ export function SelectField(field: FieldRenderProps) {
 
 export function ToggleField(field: FieldRenderProps) {
   return (
-    <div className="formbraid-control-row">
-      <Switch id={field.id} ref={field.inputRef} checked={field.value === true} onCheckedChange={field.onChange}
+    <div className="formbraid-control-row" data-form-size={field.size}>
+      <Switch id={field.id} ref={field.inputRef} size={field.size === 'sm' ? 'sm' : 'default'} data-form-size={field.size} checked={field.value === true} onCheckedChange={field.onChange}
         onBlur={field.onBlur} disabled={field.disabled} readOnly={field.readOnly}
         aria-labelledby={field.labelledBy} aria-describedby={field.describedBy} aria-invalid={!!field.error} />
       {typeof field.props.text === 'string' && <span>{field.props.text}</span>}

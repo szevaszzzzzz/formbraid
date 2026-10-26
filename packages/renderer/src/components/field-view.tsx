@@ -49,10 +49,12 @@ export function FieldView({ entry, controller, schema, prefix, device, readOnly,
   const position = device === 'mobile' ? 'top' : node.label?.position ?? schema.settings?.label?.position ?? 'start';
   const align = node.label?.align ?? schema.settings?.label?.align ?? 'start';
   const width = node.label?.width ?? schema.settings?.label?.width ?? 100;
+  const size = schema.settings?.size ?? 'default';
   const label = node.label?.text ?? entry.definition.label;
   const isGroup = node.component === 'radio-group' || node.component === 'checkbox-group';
   const renderProps: FieldRenderProps = {
     id,
+    size,
     value: value === undefined ? null : snapshot(value),
     onChange: value => controller.change(entry, value),
     onBlur: () => { field.onBlur(); controller.blur(entry); },
@@ -71,13 +73,13 @@ export function FieldView({ entry, controller, schema, prefix, device, readOnly,
     choices: 'choices' in node ? (node.choices?.items ?? []).map(item => ({ ...item })) : [],
   };
   return (
-    <div className="formbraid-field formbraid:group/field" data-label-position={position} data-label-align={align}
+    <div className="formbraid-field formbraid:group/field" data-label-position={position} data-label-align={align} data-size={size}
       data-invalid={!!error || undefined} data-disabled={entry.state.disabled || undefined}
       style={{ '--formbraid-label-width': `${width}px` } as CSSProperties}>
       {isGroup ? <div className="formbraid-field-label" id={labelId}>{label}{required && <span aria-hidden="true" className="formbraid-required"> *</span>}</div>
         : <label className="formbraid-field-label" id={labelId} htmlFor={textReadOnly ? undefined : id}>{label}{required && <span aria-hidden="true" className="formbraid-required"> *</span>}</label>}
       <div className="formbraid-field-body">
-        {textReadOnly ? <div className="formbraid-readonly" aria-labelledby={labelId} aria-describedby={describedBy}>{displayValue(value, node)}</div>
+        {textReadOnly ? <div className="formbraid-readonly" data-form-size={size} aria-labelledby={labelId} aria-describedby={describedBy}>{displayValue(value, node)}</div>
           : <ControlBoundary onError={() => controller.renderFailed(entry)}><FieldControl entry={entry} props={renderProps} /></ControlBoundary>}
         {node.label?.help && <p id={helpId} className="formbraid-field-help">{node.label.help}</p>}
         {error && <p id={errorId} className="formbraid-field-error" role="alert">{error.message}</p>}

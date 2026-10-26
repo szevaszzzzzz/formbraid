@@ -1,10 +1,11 @@
-import type { BuiltinFieldNode, ChoiceItem, CustomComponent, Diagnostic, JsonObject, JsonPrimitive, JsonValue } from '@formbraid/core';
+import type { BuiltinFieldNode, ChoiceItem, CustomComponent, Diagnostic, FormSettings, JsonObject, JsonPrimitive, JsonValue } from '@formbraid/core';
 import type { ReactNode } from 'react';
 
 export type FieldComponent = BuiltinFieldNode['component'] | CustomComponent;
 
 export interface FieldRenderProps {
   id: string;
+  size: NonNullable<FormSettings['size']>;
   value: JsonValue;
   onChange(value: JsonValue): void;
   onBlur(): void;

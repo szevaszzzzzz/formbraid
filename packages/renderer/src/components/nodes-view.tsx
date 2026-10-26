@@ -29,12 +29,12 @@ function NodeView({ node, ...props }: Omit<NodesViewProps, 'nodes'> & { node: Sc
     schema={props.instance.schema} prefix={props.prefix} device={props.device} readOnly={props.readOnly} descriptionId={props.descriptionId} />;
   if (!isNodeVisible(node, props.device)) return null;
   if (node.kind === 'collection') return <RepeaterView entry={props.instance.repeaterById.get(node.id)!} controller={props.controller}
-    prefix={props.prefix} device={props.device} readOnly={props.readOnly}
+    prefix={props.prefix} device={props.device} readOnly={props.readOnly} size={props.instance.schema.settings?.size ?? 'default'}
     renderNodes={(nodes, row, descriptionId) => <NodesView nodes={nodes} {...props} row={row} descriptionId={descriptionId} />} />;
 
   switch (node.component) {
     case 'grid':
-      return <div className="formbraid-grid" data-device={props.device} style={{ gap: node.props?.gap ?? 16 }}>
+      return <div className="formbraid-grid" data-device={props.device} style={node.props?.gap === undefined ? undefined : { gap: node.props.gap }}>
         <NodesView nodes={node.children} {...props} />
       </div>;
     case 'grid-column':

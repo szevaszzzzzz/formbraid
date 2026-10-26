@@ -8,6 +8,7 @@ export default function DateField(field: FieldRenderProps) {
   // 先执行弹层 / 清空的 click，避免原字段失焦插入错误文案后把按钮推离鼠标。
   return (
     <DatePicker
+      size={field.size}
       id={field.id}
       ref={field.inputRef}
       value={value === null ? undefined : parseISO(value)}

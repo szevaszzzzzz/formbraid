@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Device, SchemaNode } from '@formbraid/core';
+import type { Device, FormSettings, SchemaNode } from '@formbraid/core';
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from 'lucide-react';
 import type { RendererRepeater, RendererRow } from '../types/instance';
 import type { useRenderer } from '../state/use-renderer';
@@ -15,10 +15,11 @@ interface RepeaterViewProps {
   prefix: string;
   device: Device;
   readOnly: boolean;
+  size: NonNullable<FormSettings['size']>;
   renderNodes(nodes: SchemaNode[], row: RendererRow, descriptionId: string): ReactNode;
 }
 
-export function RepeaterView({ entry, controller, prefix, device, readOnly, renderNodes }: RepeaterViewProps) {
+export function RepeaterView({ entry, controller, prefix, device, readOnly, size, renderNodes }: RepeaterViewProps) {
   const rows = controller.rowsFor(entry);
   const id = `${prefix}-${entry.key}`;
   const labelId = `${id}-label`;
@@ -76,7 +77,7 @@ export function RepeaterView({ entry, controller, prefix, device, readOnly, rend
       </Card>;
     })}</div>}
     {errors.length > 0 && <div id={errorId} className="formbraid-field-error" role="alert">{errors.map((error, index) => <p key={index}>{error.message}</p>)}</div>}
-    {!locked && <div><Button variant="outline" onMouseDown={event => event.preventDefault()}
+    {!locked && <div><Button variant="outline" size={size} onMouseDown={event => event.preventDefault()}
       disabled={disabled || rows.length >= (entry.node.props?.maxRows ?? Infinity)}
       onClick={() => controller.editRepeater(entry, { type: 'append' })}>{entry.node.props?.addLabel ?? '新增一行'}</Button></div>}
   </section>;

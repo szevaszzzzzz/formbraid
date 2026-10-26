@@ -1,0 +1,18 @@
+/* Explicit form-size choices only. Generic UI defaults and editor controls keep their own sizes. */
+.formbraid :is(.formbraid-input, .formbraid-select-trigger, .formbraid-date-trigger)[data-form-size="sm"] { height: 1.75rem; padding-block: .125rem; font-size: .8rem; }
+.formbraid :is(.formbraid-input, .formbraid-select-trigger, .formbraid-date-trigger)[data-form-size="lg"] { height: 2.25rem; padding-block: .25rem; font-size: 1rem; }
+.formbraid .formbraid-textarea[data-form-size="sm"] { padding-block: .25rem; font-size: .8rem; }
+.formbraid .formbraid-textarea[data-form-size="lg"] { padding-block: .75rem; font-size: 1rem; }
+.formbraid :is(.formbraid-control-row, .formbraid-choices, .formbraid-readonly)[data-form-size="sm"] { min-height: 1.75rem; }
+.formbraid :is(.formbraid-control-row, .formbraid-choices, .formbraid-readonly)[data-form-size="lg"] { min-height: 2.25rem; }
+.formbraid .formbraid-field[data-size="sm"][data-label-position="start"] > .formbraid-field-label { padding-top: .25rem; }
+.formbraid .formbraid-field[data-size="lg"][data-label-position="start"] > .formbraid-field-label { padding-top: .5rem; }
+.formbraid :is(.formbraid-checkbox, .formbraid-radio)[data-form-size="sm"] { width: .875rem; height: .875rem; }
+.formbraid :is(.formbraid-checkbox, .formbraid-radio)[data-form-size="lg"] { width: 1.25rem; height: 1.25rem; }
+.formbraid .formbraid-checkbox[data-form-size="sm"] .formbraid-checkbox-indicator > svg { width: .75rem; height: .75rem; }
+.formbraid .formbraid-checkbox[data-form-size="lg"] .formbraid-checkbox-indicator > svg { width: 1rem; height: 1rem; }
+.formbraid .formbraid-radio:is([data-form-size="sm"], [data-form-size="lg"]) > .formbraid-radio-indicator { width: 100%; height: 100%; }
+.formbraid .formbraid-radio[data-form-size="sm"] .formbraid-radio-indicator-icon { width: .375rem; height: .375rem; }
+.formbraid .formbraid-radio[data-form-size="lg"] .formbraid-radio-indicator-icon { width: .625rem; height: .625rem; }
+.formbraid .formbraid-switch[data-form-size="lg"] { width: 2.5rem; height: 1.375rem; }
+.formbraid .formbraid-switch[data-form-size="lg"] > .formbraid-switch-thumb { width: 1.25rem; height: 1.25rem; }
