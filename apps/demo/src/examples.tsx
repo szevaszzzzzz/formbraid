@@ -88,7 +88,7 @@ export const codeField: FieldDefinition = {
   properties: [{ key: 'prefix', label: '编号前缀', control: 'text' }],
   render: field => <div className="demo-code-field">
     <span aria-hidden="true">{String(field.props.prefix)}</span>
-    <input className="formbraid-input" id={field.id} ref={field.inputRef} value={String(field.value)} onChange={event => field.onChange(event.target.value)}
+    <input className="formbraid-input" data-form-size={field.size} id={field.id} ref={field.inputRef} value={String(field.value)} onChange={event => field.onChange(event.target.value)}
       onBlur={field.onBlur} readOnly={field.readOnly} disabled={field.disabled} aria-labelledby={field.labelledBy}
       aria-describedby={field.describedBy} aria-invalid={!!field.error} maxLength={8} placeholder="例如 0001" />
   </div>,

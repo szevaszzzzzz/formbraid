@@ -32,7 +32,7 @@ export function App() {
     <main className="formbraid formbraid-app">
       <header className="demo-header">
         <div><p className="eyebrow">织表 · React 表单组件库</p><h1>FormBraid</h1><p className="intro">用同一份 Schema，完成填写与取值。</p></div>
-        <span className="demo-stage">P1 · 设计器属性编辑</span>
+        <span className="demo-stage">P1 · 设计器结构与历史</span>
       </header>
       <nav className="demo-tabs" aria-label="示例范围">
             <Button className="formbraid-button formbraid-button-size-default formbraid-button-variant-ghost demo-tab" aria-pressed={example === 'basic'} onClick={() => switchExample('basic')}>基础表单</Button>
@@ -84,7 +84,7 @@ export function App() {
           </div>
         </aside>
       </div>}
-      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器支持添加、选中和属性编辑，拖拽、历史与旧格式导入待实现。</footer>
+      <footer>当前支持八种基础字段、实例级叶子字段扩展、PC/H5 布局、单层子表单与根字段联动；设计器支持添加、拖拽、属性编辑、复制删除和撤销重做，设计器 JSON 存取与旧格式导入待实现。</footer>
     </main>
   );
 }

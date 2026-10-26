@@ -31,7 +31,7 @@ export default function DesignerUiExample() {
 
   return <DesignerFrame labels={{ palette: '组件分类', canvas: '组件预览', inspector: '基础控件' }}
     toolbar={<>
-      <div><h2>设计器基础 UI</h2><p className="demo-ui-note">此页演示通用组件与三栏布局。字段添加和属性编辑见“表单设计”，撤销重做待实现。</p></div>
+      <div><h2>设计器基础 UI</h2><p className="demo-ui-note">此页演示通用组件与三栏布局。表单结构、属性编辑与撤销重做见“表单设计”。</p></div>
       <div className="demo-ui-actions">
         <Tooltip><TooltipTrigger render={<Button variant="ghost" />}>使用说明</TooltipTrigger>
           <TooltipContent>左侧切换预览；右侧控件独立演示，不修改表单。</TooltipContent>
