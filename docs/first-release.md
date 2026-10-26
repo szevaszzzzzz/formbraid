@@ -36,7 +36,7 @@
 
 默认流程：添加字段 → 调整属性 → 预览 → 导出 Schema → 在业务页面渲染。
 
-首版设计器采用字段、画布、属性三栏。字段按基础、布局、子表单分组，顶部计划提供撤销、重做、预览和 JSON 存取；业务保存、发布由宿主提供。属性面板优先显示业务路径、标签、默认值、必填和占位提示，其余支持项折叠。当前已实现添加、选中与属性编辑，新字段自动生成唯一 ID、业务键及可用默认配置；拖拽、复制删除、历史与 JSON 存取流程仍待实现，预览填写由示例宿主组合真实渲染器验证。
+首版设计器采用字段、画布、属性三栏。左侧以两列带图标的按钮同时展示布局、表单、展示和已注册的扩展组件分区，支持拖到画布或点击添加；顶部已提供复制、删除、撤销和重做，设计器内的预览与 JSON 存取仍待实现，业务保存、发布由宿主提供。属性面板区分组件与表单：组件优先显示业务路径、标签、默认值、必填和占位提示，其余支持项折叠；全表统一配置标签和控件尺寸。当前已实现添加、选中、属性编辑及同作用域拖拽排序，新字段自动生成唯一 ID、业务键及可用默认配置；预览填写由示例宿主组合真实渲染器验证。
 
 PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主可指定终端；移动端使用单列和卡片子表单，只读展示文本及列表。使用中性色、单一强调色和统一错误样式，空白表单、未知组件、导入及校验失败应有明确提示。
 
@@ -46,7 +46,7 @@ PC/H5 共用 Schema 与值模型，默认按容器宽度 `768px` 切换，宿主
 
 ### 技术栈图
 
-下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；渲染器和设计器通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器已接通受控的结构与属性编辑，拖拽和历史仍待后续阶段。
+下图按职责展示技术选型。工程工具、core 值校验、基础字段渲染、自适应布局、单层子表单与根字段联动已接通；渲染器和设计器通用 UI 已按需适配 shadcn/ui 的 Base UI 组件源码，日期按需加载。设计器已接通受控结构、属性编辑、拖拽、复制删除和历史。
 
 ```mermaid
 flowchart TB
@@ -54,7 +54,7 @@ flowchart TB
     Build["开发与编译（已接通）<br/>Vite：开发服务 / JavaScript 与 CSS<br/>TypeScript CLI：类型检查 / 声明生成"]
     UI["界面基础（已接通）<br/>React / React DOM / Base UI<br/>shadcn/ui：按需适配组件源码<br/>独立 CSS / CSS Variables"]
     Fill["基础填报与校验（已实现）<br/>React Hook Form 保存当前值<br/>core / Valibot 执行校验"]
-    Editing["基础设计编辑（已实现）<br/>宿主持有 Schema；Zustand 保存实例选中与诊断<br/>拖拽 / 历史待实现，dnd kit 尚未接入"]
+    Editing["设计编辑与历史（已实现）<br/>宿主持有 Schema；Zustand 保存实例状态与历史快照<br/>dnd kit core + sortable：指针 / 键盘拖拽与布局过渡"]
     Dates["日期字段（已实现）<br/>DayPicker / date-fns<br/>按需加载"]
     Tools --> Build
     Build --> UI
@@ -67,15 +67,17 @@ flowchart TB
 
 工具和依赖版本以各工作区 `package.json`、[锁文件](../bun.lock)为准。
 
-渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。设计器复用公开的渲染器 UI，并增加 Tabs、Tooltip、Dialog，固定同一 shadcn 提交；Tabs 的方向属性选择器适配当前 Base UI，保留其键盘行为。来源、固定提交和许可随[渲染器声明](../packages/renderer/THIRD_PARTY_NOTICES)和[设计器声明](../packages/designer/THIRD_PARTY_NOTICES)一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
+渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。设计器复用公开的渲染器 UI，并增加 Tabs、Tooltip、Dialog 与内部 Dropdown Menu，固定同一 shadcn 提交；Tabs 的方向属性选择器适配当前 Base UI，保留其键盘行为。来源、固定提交和许可随[渲染器声明](../packages/renderer/THIRD_PARTY_NOTICES)和[设计器声明](../packages/designer/THIRD_PARTY_NOTICES)一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
 
 接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与 Neutral 主题。颜色、宽高、内外边距、圆角、焦点和禁用等状态样式沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
 
-库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 负责三栏、画布选择、结构嵌套及属性面板排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
+库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成，`sizing.css` 只处理显式选择的小 / 大尺寸表单控件。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 负责三栏、画布选择、结构嵌套及属性面板排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
 
 两包各用 `style/entry.js` 桥接库 JS 与 CSS 构建，`style/css-module.ts` 生成 CSS 公开子路径所需的空模块声明。独立填报导入 `@formbraid/renderer/styles.css`；使用设计器 UI 或混合使用时导入 `@formbraid/designer/styles.css`，它已包含共享样式。宿主无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
 
 `ui/` 维护基础组件、`UiRoot` 与 `portal-container.ts` 弹层容器上下文，不读取 Schema 或表单实例；`fields/` 负责字段适配及只读格式化；`state/` 负责字段注册、实例组装、祖先状态与 RHF 值映射和控制；跨职责使用的 JSON / 诊断函数放在 `shared/`。渲染器和设计器共用 UiRoot 主题与实例内弹层机制，设计器通过 `@formbraid/renderer/ui` 复用按钮、输入、选择与 Card 等公开组件。渲染器以多入口构建共享代码，确保主入口与 UI 子入口使用同一弹层上下文。按职责归类，不为文件数量或行数机械拆分模块。保持四包结构，首版不单独发布 UI 包；跨包复用仍遵守公开导出与依赖边界，`core` 不引入 UI 依赖。
+
+设计器 `components/` 组合画布、面板及操作条；`drag/` 按上下文、注册 hooks、退出浮层与事件编排拆分，注册和浮层不反向导入编排入口。`state/` 维护与浏览器无关的结构 / 历史 / 几何计算及受控控制器，`shared/node-focus.ts` 维护实例范围内的可见操作入口查询。属性单选和下拉共用类型保真的 token 映射，结构调整不增加公开 API。恢复焦点时显式保留目标引用，即使目标已经被菜单聚焦、重复 focus 不触发事件，也不丢失后续撤销时的焦点依据。
 
 依赖选型随实际功能与成本复核，清理未使用或职责重复的依赖。通用 UI 按组件使用其公开入口；日期等较重能力若增加普通表单成本，应调整导入或加载方式，并保持默认接入简单。库构建外置依赖只是交付方式，验收仍计入宿主最终加载的依赖代码与 CSS。
 
@@ -111,7 +113,7 @@ flowchart TB
 | `@formbraid/designer` | 字段面板、画布、属性和编辑历史；依赖 core 与 renderer |
 | `@formbraid/compat-v3` | 可选旧 JSON 转换与诊断；依赖 core，不依赖旧 Vue 运行环境 |
 
-核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源；受控 Schema 由宿主持有，Zustand 按设计器实例保存选中 ID 与操作诊断，不镜像 Schema 或填写值。拖拽计划使用 dnd kit，尚未加入依赖；后续编辑操作需支持撤销重做，不额外发布通用命令引擎、服务总线或工作流平台。
+核心和渲染器不反向引用设计器或兼容模块，原生核心不读取 `widgetList / formConfig / options`。React Hook Form 是填报值的唯一来源；当前 Schema 由宿主持有，Zustand 按设计器实例保存选中 ID、操作诊断和已接受修改的历史快照，不保存当前填写值。拖拽使用 `@dnd-kit/core@6.3.1` 的 DndContext、指针 / 键盘传感器与放置区域；结构变化在放下时统一校验，不在悬停阶段修改 Schema。历史为本实例的内部能力，不额外发布通用命令引擎、服务总线或工作流平台。
 
 ### 字段扩展
 
@@ -129,7 +131,7 @@ flowchart TB
 | `validate` | 可选，`validate(value, props)` 同步返回错误文案或 `undefined`；只约束值合法性 |
 | `properties` | 可选，纯数据属性编辑描述 |
 
-`render` 接收 `value / onChange / onBlur / inputRef / readOnly / disabled / error / props`，以及 `id / required / labelledBy / describedBy / choices`。`onChange` 接收下一个 JSON 值；`inputRef` 接收可聚焦 HTMLElement 或 `null`；`error` 为首条 Diagnostic 或 `undefined`。控件应使用传入的 ID、标签和描述关联，遵守只读、禁用、键盘与焦点约定。渲染器统一提供标签、帮助和错误包装，并向渲染函数传递独立数据副本；控件渲染异常转为字段诊断并阻止校验成功。
+`render` 接收 `value / onChange / onBlur / inputRef / readOnly / disabled / error / props`，以及 `id / size / required / labelledBy / describedBy / choices`。`size` 为全局 `sm / default / lg`，自定义控件按需映射。`onChange` 接收下一个 JSON 值；`inputRef` 接收可聚焦 HTMLElement 或 `null`；`error` 为首条 Diagnostic 或 `undefined`。控件应使用传入的 ID、标签和描述关联，遵守只读、禁用、键盘与焦点约定。渲染器统一提供标签、帮助和错误包装，并向渲染函数传递独立数据副本；控件渲染异常转为字段诊断并阻止校验成功。
 
 `properties` 为只读 `{key, label, control, options?}` 数组。`control` 支持 `text / number / boolean / select`，select 必须提供静态 `{label, value}` 选择项，其余控件不声明 options；值仅接受 JSON 基础类型。`key` 对应 `props` 的直接属性，不解析脚本或嵌套路径。当前已映射为设计器属性控件，也可通过高级 JSON 编辑 `props`。重复属性键、空白标签及同类型同值的重复选项会报错；select 在界面内部以选项序号编码，保留 `0 / "0" / false / null` 的区别。
 
@@ -156,7 +158,7 @@ ID 全表唯一，`kind` 与组件角色一致。`grid` 只容纳 `grid-column`�
 
 绑定路径必须是非空字符串数组，各段不能为空；Schema 路径不含数组下标。字段和子表单必须声明 `binding`，布局和展示节点不能声明 `binding / initialValue / choices / validation`。布局和子表单必须声明 `children`（可为空数组）；字段和展示节点连空 `children` 也不能声明。`grid-column` 只能直接位于 `grid` 内。不同子表单的行作用域可使用相同路径，根作用域的子表单绑定本身仍参与路径冲突检查。
 
-`state` 默认 `{visible: true, readOnly: false, disabled: false}`；`label.text` 保存文本，标签位置、对齐、宽度继承 `settings.label`，默认 start / start / 100px；密度默认 comfortable，`view.devices` 默认 desktop/mobile，`settings.responsive.mobileBreakpoint` 默认 768px。
+`state` 默认 `{visible: true, readOnly: false, disabled: false}`；`label.text` 保存文本，标签位置、对齐、宽度继承 `settings.label`，默认 start / start / 100px；控件尺寸默认 default，密度默认 comfortable，`view.devices` 默认 desktop/mobile，`settings.responsive.mobileBreakpoint` 默认 768px。
 
 布局的隐藏、只读和禁用向下生效，子节点不能用 `true` 可见或 `false` 只读 / 禁用解除祖先约束；有效终端为节点与全部祖先 `view.devices` 的交集。全表只读始终优先。状态不改写 Schema、默认值或当前填写值。
 
@@ -182,7 +184,7 @@ Schema 只保存 JSON 声明，填报值单独存储，错误、选中和子表�
 | `divider` | `text?: string` | 分隔线文案默认空 |
 | `repeater` | `initialRowCount?: number`、`maxRows?: number`、`addLabel?: string` | 行数语义见下文，新增按钮默认“新增一行” |
 
-`label` 为 `{text, help?, position?, align?, width?}`；`text / help` 是字符串，`position` 为 `start / top`，`align` 为 `start / center / end`，`width` 为非负像素数。`settings.label` 只接受 `position / align / width`。`settings.density` 为 `comfortable / compact`，`settings.responsive.mobileBreakpoint` 必须大于 0；`view.devices` 是无重复的 `desktop / mobile` 数组，空数组表示两端均不展示。`metadata` 是自由 JSON 对象。
+`label` 为 `{text, help?, position?, align?, width?}`；`text / help` 是字符串，`position` 为 `start / top`，`align` 为 `start / center / end`，`width` 为非负像素数。`settings.label` 只接受 `position / align / width`。`settings.size` 为 `sm / default / lg`，分别对应小、默认和大尺寸；默认保留现有控件样式，尺寸与字段间距独立。`settings.density` 为 `comfortable / compact`，`settings.responsive.mobileBreakpoint` 必须大于 0；`view.devices` 是无重复的 `desktop / mobile` 数组，空数组表示两端均不展示。`metadata` 是自由 JSON 对象。
 
 仅单选、多选、下拉可声明 `choices: {items: [{label, value, disabled?}]}`。标签为字符串，值为字符串、有限数值或布尔值，`null` 专用于空选择；`1`、`"1"`、`false` 保留各自类型。同类型同值的选项不能重复；省略 choices 表示无静态选项。默认选中值不要求属于当前选项列表，协议解析不执行填写校验。
 
@@ -298,6 +300,8 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 
 渲染器订阅条件源的 RHF 内部名称，根据当前值计算目标的有效显隐、必填与只读。订阅名称在实例内固定；状态覆盖不持久化到 Schema 或业务值。用户编辑、回填和重置后同步重算校验，条件变化使已验证字段的填写错误及时出现或消失；首次失焦前不提前展示全表填写错误。事件仍只报告业务值变化的路径。控件回调在执行时重新解析当前有效状态，即使自定义控件持有旧回调，也不能绕过最新隐藏、只读、禁用或全表只读约束。
 
+全局尺寸通过 `settings.size` 传入字段的 `FieldRenderProps.size`，内置控件、日期触发器和子表单新增按钮统一消费；自定义字段自行适配。仅显式 `sm / lg` 增加表单尺寸样式，默认及独立通用 UI 保持原样；控制属性放在实际控件上，避免嵌套渲染器或相邻实例之间继承错误尺寸。标签位置、宽度与对齐的优先级保持为节点覆盖全局，密度仅控制字段间距。间距由 renderer 样式中的共享布局定义维护，填写端根与设计画布各自持有密度，避免多实例或嵌套预览串扰：comfortable 为 1.5rem、compact 为 1rem，根列表、分组与栅格列、子表单内部列表共用。栅格默认值固定 16px，不随宿主根字号变为其他像素值，显式非负 gap（含 0）优先；移动堆叠不改变该值。Card 的内边距与区块间隔沿用官方默认样式。
+
 桌面栅格使用 24 列，列宽遵守 `props.span`，省略时为 24；间隔默认 16px，显式 0 保留。移动端将每个栅格改为单列，所有列依文档顺序纵向排列，包括嵌套栅格。默认依据渲染器容器宽度而非视口宽度切换；宽度小于断点时为 mobile，等于断点时为 desktop，指定 `device` 可覆盖自动测量。切换时保留字段值，仅状态变化不触发值事件。
 
 分组沿用 shadcn Card 默认样式，标题和描述与分组建立无障碍关联；`text`、分组标题 / 描述和分隔线文案均为纯文本，不解析 HTML。仅含展示节点或空布局的表单可正常加载，不误报空白表单。
@@ -340,7 +344,7 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 
 三个面板具有独立的无障碍名称，宽容器三栏、窄容器按 DOM 顺序单列。DesignerFrame 不持有 Schema、选中、拖拽或历史，也不会修改子 FormRenderer 的值。新增通用组件沿用 Base UI 的受控 / 非受控、render 组合、状态 className 和焦点契约；Tabs 支持水平 / 纵向，TabsList 支持 `default / line` 与 `activateOnFocus`。DialogContent 默认显示关闭按钮，可设置 `showCloseButton / closeLabel`；DialogFooter 可通过同名属性追加关闭操作。
 
-### 设计器基础编辑 API（已实现）
+### 设计器编辑 API（已实现）
 
 `FormDesigner` 及 `FormDesignerProps` 由 `@formbraid/designer` 导出，组件无命令式 ref 接口：
 
@@ -351,13 +355,23 @@ context 不保存当前填写状态，调用方将当前值传给合并或校验
 | `fields` | 可选只读 FieldDefinition 数组，默认为空，首次挂载时注册并保存默认数据快照 |
 | `className / style` | 可选，应用于根容器 |
 
-字段目录支持八种基础字段、布局、展示、单层子表单及注册字段。选中容器时添加子节点，选中叶子时添加同级，未选中时添加到根；栅格只接收栅格列，列只能放在栅格内，行模板内禁止嵌套子表单。ID 全局唯一且只读；业务键在根 / 每个子表单行作用域内生成，避开既有路径的首段，防止路径前缀冲突。
+字段目录支持八种基础字段、布局、展示、单层子表单及注册字段，按布局、表单、展示和扩展组件分区，各区同时展示两列带图标的按钮，无注册字段时省略扩展区。拖拽从落点确定新增容器和顺序，空画布提供整块放置区域。点击添加时，选中容器则添加子节点，选中叶子则添加同级，未选中时添加到根；按钮保持可拖动，点击目标不合法时提示诊断。栅格只接收栅格列，列只能放在栅格内，行模板内禁止嵌套子表单。ID 全局唯一且只读；业务键在目标根 / 每个子表单行作用域内生成，避开既有路径的首段，防止路径前缀冲突。
 
-画布递归展示结构，栅格按 span / gap 排列，子表单展示行模板。叶子用隔离的 FormRenderer 显示默认值，预览内容 inert 且不进入辅助技术的操作树；节点选择按钮可用键盘操作。隐藏、只读或禁用节点仍可编辑，画布不模拟完整联动与当前填写状态。真实效果由宿主将完整 Schema 交给另一个 FormRenderer；Schema 更新后需重建首次读取定义的填写实例。
+画布递归展示实际表单内容，每个字段仅保留真实标签；不额外显示组件标题或常驻卡片外框。悬停显示边框，选中后继续显示真实标签、必填标记及子表单标题，右下横向显示拖动手柄、选父级、上移、下移、复制、删除，首尾位置禁用对应移动按钮。无额外的左上名称标识，不隐藏或替换原标签；操作条静态背景为 95% 不透明度并带 4px 背景模糊，图标使用前景色，悬停或键盘聚焦操作条时改为实底；保留浅色、细边框、轻阴影，绝对定位叠放且不保留底部空间，选中前后节点尺寸与邻居坐标不变。宽度不足时收纳为更多入口，实例内菜单保留全部操作及拖动项，避免被 Card 裁切。所有操作直接定位当前节点，结构变更只发布一个候选；父级选择不产生结构事件或历史。纯键盘可聚焦组件选中并进入操作区；分组直接复用 renderer/ui 的 Card。栅格按 span / gap 排列，子表单展示行模板。叶子用隔离的 FormRenderer 显示默认值，预览内容 inert 且不进入辅助技术的操作树；节点本身可聚焦选中，回车或空格将焦点送到右下手柄或更多入口；菜单关闭、结构修改与宽度模式切换后恢复到当前可见入口，宿主已回传删除但选中快照尚未同步时等待同步完成。隐藏、只读或禁用节点仍可编辑，画布不模拟完整联动与当前填写状态。叶子预览以节点与全局设置共同作为重建依据，画布整体依据设计器三栏 / 单栏布局统一切换 desktop / mobile，避免窄列触发各自的移动端标签规则。真实效果由宿主将完整 Schema 交给另一个 FormRenderer；Schema 更新后需重建首次读取定义的填写实例。
 
-属性面板优先显示标签、业务路径、类型化默认值、必填及占位提示，其余配置折叠。路径逐段编辑，数字、路径和 JSON 采用草稿加“应用”；声明式扩展属性支持四种 control。每次修改生成候选，通过 `parseSchema` 与 `createValueContext` 检查完整结构、业务路径及初始值合法性，通过后才发送独立快照。冲突或非法候选保留既有 Schema，面板显示诊断；无变化及单纯选中不触发回调。ID 不变，未编辑的规则、扩展数据及其他配置保留。
+属性面板分“组件属性 / 表单属性”，没有选中节点时默认进入表单属性，选中节点后默认进入组件属性。全局提供标签位置、对齐、宽度、组件大小与字段间距，写入 `settings.label / size / density`；节点显式标签属性覆盖全局默认，移动端标签仍自动放到上方。全局编辑复用候选校验与受控历史，不改变当前节点选择。组件属性优先显示标签、业务路径、类型化默认值、必填及占位提示，其余配置折叠。路径逐段编辑，数字、路径和 JSON 采用草稿加“应用”；声明式扩展属性支持四种 control。每次修改生成候选，通过 `parseSchema` 与 `createValueContext` 检查完整结构、业务路径及初始值合法性，通过后才发送独立快照。冲突或非法候选保留既有 Schema，面板显示诊断；无变化及单纯选中不触发回调。ID 不变，未编辑的规则、扩展数据及其他配置保留。
 
-宿主不接收回调结果时仍以传入 Schema 为准；外部替换 Schema 后选中项按 ID 保留，已删除节点取消选中。非法 Schema、注册或缺少回调会显示配置诊断，停止编辑。填写值、字段函数和选中状态不写入 Schema。拖拽、复制删除、撤销重做及设计器内的 JSON 保存恢复、预览流程尚未提供；示例宿主仅组合当前 Schema 展示和真实填写验证。
+内置固定短枚举属性直接使用横向可换行的单选组：全局标签位置 / 对齐、组件大小、字段间距，以及节点标签位置 / 对齐、格式校验、选项排列。节点属性额外提供“使用默认配置”，选择后删除对应覆盖属性，保持继承语义。业务选项的默认值、自定义字段声明的 select 控件保持下拉行为；不改变 Schema 或字段类型。单选组复用 `@formbraid/renderer/ui` 追加公开的 RadioGroup / RadioItem，沿用默认外观、受控值和键盘行为。
+
+拖拽覆盖左侧组件新增和画布节点移动。鼠标可从节点主体直接起拖；右下操作条保留独立手柄用于键盘与触屏。主体触屏手势保留原生页面滚动，操作按钮不触发主体拖拽，嵌套节点仅最深层命中组件起拖。叶子完整区域按上、下半部解析前后位置，列表间隙也可命中；容器边缘用于同级排序，内部递归插入最深层，非法内部不回退祖先。容器边缘带为 min(24px, 高度 / 4)，桌面栅格列在同行改用左右边缘与宽度，窄屏改回纵向。相同锚点边界保留 8px 滞后，静止指针和占位区保留稳定落点；离开画布或非法落点清除有效预览。移动支持同层排序与同一业务作用域内跨容器移动。绑定字段禁止在根级与子表单行、不同子表单之间移动，保持业务路径与初始行数据的含义；无绑定的展示节点可跨作用域移动。禁止移入自身或后代；栅格列只在栅格间移动，包含子表单的整棵分组也不能移入行模板。新增按目标作用域分配默认数据，复用相同容器约束；拖动左侧按钮不改变当前选择，成功添加后才选中新节点。指针拖动需超过 6px，左侧按钮和节点手柄均支持空格 / 回车开始与放下、方向键遍历可用位置、Escape 取消；悬停只修改实例内预览，不生成真实 ID、业务键或历史，放下至合法位置只提交一步。图标与名称提示卡以实际指针视口坐标定位，左上角保持在指针右下方各 12px；浮层基点使用起拖前的稳定源位置，键盘沿用目标坐标导航，退出动画从实际浮层位置开始。占位使用已有节点的实测高度，面板新增使用 96px，新增栅格列跨度为 12；相邻节点以约 200ms 过渡让位，布局由实时占位负责，禁用源节点脱流触发的库级滚动补偿，保留边缘自动滚动；落位浮层独立于库的回源滚动流程。系统减少动态效果时禁用上述动画。读屏按落点变化报告父容器、锚点与前后位置，键盘结束后恢复相应操作控件焦点。拖动期间外部结构已变化时拒绝过期操作。拖拽浮层及辅助提示保留在所属设计器主题容器内，不接受其他实例的放置区域。
+
+复制整棵选中子树并插入其后，所有节点重建全局 ID；外层作用域的业务路径按首段分组避重，保留同前缀字段的组合，副本子表单的行内绑定保持原样。行内复制同步复制对应初始行数据，保留显式空值和缺失键。复制涉及的联动以新目标创建独立规则；条件源在副本内时映射到新 ID，否则保留原源，只复制条件源不改变原目标。删除包含全部子节点，移除被删条件源的规则、过滤被删目标，清理无目标规则和行内对应初始数据。其他规则、metadata 和 extensions 保留，扩展中的字符串不猜测为 ID 引用。
+
+添加、属性修改、拖拽、复制和删除统一进入实例历史，最多 100 步，历史保存 JSON 字符串快照与选中 ID。每次实际结构变化算一步，选中、非法候选、无变化、未应用草稿及取消拖动不记历史；新修改清空重做分支。撤销重做仍校验快照并通过同一个 `onSchemaChange` 通知宿主，只有宿主回传候选序列化内容后才推进历史；忽略或抛错不制造历史，延迟接收不覆盖用户后续的选择。不同内容的外部结构替换或非法输入重置历史，相同序列化内容的新对象保留历史。撤销重做恢复选中并丢弃未应用草稿，不保存填写实例的值。
+
+编辑器内支持 Ctrl / Cmd + Z 撤销、Ctrl / Cmd + Shift + Z 或 Ctrl + Y 重做、Ctrl / Cmd + D 复制和 Delete 删除；输入、多行、选择、数字及 contenteditable 控件保留其编辑快捷键。删除或跨容器移动卸载原聚焦按钮时，同步将焦点放回可操作节点或工具栏，避免连续键盘操作落到组件外，也不因恢复焦点滚动页面。
+
+宿主不接收回调结果时仍以传入 Schema 为准；外部替换 Schema 后选中项按 ID 保留，已删除节点取消选中。非法 Schema、注册或缺少回调会显示配置诊断，停止编辑。填写值、字段函数、选中状态和历史不写入 Schema。设计器内的 JSON 保存恢复与预览流程尚未提供；示例宿主仅组合当前 Schema 展示和真实填写验证。
 
 ### 导入接口（待实现）
 
