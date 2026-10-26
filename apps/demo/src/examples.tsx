@@ -82,6 +82,35 @@ export const rulesSchema: Schema = {
   ],
 };
 
+// 同一份结构用于设计、JSON 存取、预览与实际填写；业务服务由宿主负责。
+export const acceptanceSchema: Schema = {
+  ...rulesSchema,
+  extensions: { 'demo:workflow': { title: '首版验收', revision: 1, preserved: [0, false, '', null] } },
+  nodes: [
+    { id: 'workflow-intro', kind: 'display', component: 'text', props: { content: '申请信息与商品明细：选择其他城市可填写说明，接收提醒时邮箱必填，锁定编号后保留编号并只读。' } },
+    { id: 'application', kind: 'layout', component: 'card', props: { title: '申请信息' }, children: [
+      { id: 'application-grid', kind: 'layout', component: 'grid', children: [
+        { id: 'application-left', kind: 'layout', component: 'grid-column', props: { span: 12 }, children: rulesSchema.nodes.slice(1, 3) },
+        { id: 'application-right', kind: 'layout', component: 'grid-column', props: { span: 12 }, children: rulesSchema.nodes.slice(3, 5) },
+      ] },
+      ...fullSchema.nodes.slice(4, 8),
+    ] },
+    ...rulesSchema.nodes.slice(5),
+    { id: 'items-divider', kind: 'display', component: 'divider', props: { text: '明细' } },
+    ...repeaterSchema.nodes.slice(4),
+  ],
+};
+
+export const acceptanceValues = {
+  profile: { name: '林知' }, age: 0, city: 'other', enabled: true,
+  notes: '', role: false, interests: ['render', 'design'], date: '2026-10-26',
+  contact: { reason: '当前城市不在列表中', email: 'lin@example.com' }, lockCode: false, code: '0001',
+  items: [
+    { product: { name: '便签' }, quantity: 2, unit: 'box', code: 'A001', arrival: '2026-10-27' },
+    { product: { name: '签字笔' }, quantity: 5, unit: 'piece', code: 'B002', arrival: null },
+  ],
+};
+
 export const codeField: FieldDefinition = {
   component: 'demo:code', label: '项目编号', defaultValue: '', defaultProps: { prefix: 'FB-' },
   validate: value => typeof value === 'string' ? undefined : '项目编号必须是文本。',
@@ -90,6 +119,6 @@ export const codeField: FieldDefinition = {
     <span aria-hidden="true">{String(field.props.prefix)}</span>
     <input className="formbraid-input" data-form-size={field.size} id={field.id} ref={field.inputRef} value={String(field.value)} onChange={event => field.onChange(event.target.value)}
       onBlur={field.onBlur} readOnly={field.readOnly} disabled={field.disabled} aria-labelledby={field.labelledBy}
-      aria-describedby={field.describedBy} aria-invalid={!!field.error} maxLength={8} placeholder="例如 0001" />
+      aria-describedby={field.describedBy} aria-invalid={!!field.error} aria-required={field.required} maxLength={8} placeholder="例如 0001" />
   </div>,
 };

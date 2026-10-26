@@ -11,6 +11,8 @@ import { DesignerCanvas } from './components/designer-canvas';
 import { DesignerDnd } from './drag/designer-dnd';
 import { DesignerInspector } from './components/designer-inspector';
 import { Diagnostics } from './components/diagnostics';
+import { SchemaDialogs } from './components/schema-dialogs';
+import { DesignerPreview } from './components/designer-preview';
 
 /** 受控结构与属性编辑；填写值由独立 FormRenderer 实例管理。 */
 export function FormDesigner(props: FormDesignerProps) {
@@ -37,7 +39,7 @@ export function FormDesigner(props: FormDesignerProps) {
   if (!designer.schema || designer.configurationErrors.length) return <UiRoot className={props.className} style={props.style}><Diagnostics errors={designer.configurationErrors} /></UiRoot>;
   function shortcut(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.altKey || !(event.target instanceof HTMLElement) ||
-      event.target.closest('input, textarea, select, [role="textbox"], [role="combobox"], [role="spinbutton"], [contenteditable]:not([contenteditable="false"])')) return;
+      event.target.closest('[role="dialog"], input, textarea, select, [role="textbox"], [role="combobox"], [role="spinbutton"], [contenteditable]:not([contenteditable="false"])')) return;
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (command && key === 'z') { event.preventDefault(); event.stopPropagation(); if (event.shiftKey) designer.redo(); else designer.undo(); }
@@ -54,6 +56,8 @@ export function FormDesigner(props: FormDesignerProps) {
       <Button variant="outline" disabled={!designer.selected} onClick={designer.copySelected} aria-keyshortcuts="Control+D Meta+D">复制</Button>
       <Button variant="outline" disabled={!designer.selected} onClick={designer.deleteSelected} aria-keyshortcuts="Delete" title="删除节点及子节点，清理相关联动；可撤销恢复。">删除</Button>
       <Button variant="outline" onClick={() => designer.select(null)}>选择表单根级</Button>
+      <SchemaDialogs designer={designer} />
+      <DesignerPreview designer={designer} />
     </div><span className="formbraid-designer-note" role="status">
       {designer.selected ? `已选择：${nodeTitle(designer.selected.node, designer.catalog)}` : '已选择：表单根级'} · {designer.index.size} 个节点
     </span></>}

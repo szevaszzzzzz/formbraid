@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import type { FormSettings, Schema } from '@formbraid/core';
+import { importSchema } from '@formbraid/core';
+import type { Diagnostic, FormSettings, Schema } from '@formbraid/core';
 import type { FormDesignerProps } from '../types/designer';
 import { createDesignerStore } from './designer-store';
 import { createCatalog } from './catalog';
@@ -117,6 +118,12 @@ export function useDesigner(props: FormDesignerProps) {
       const current = live.current;
       if (!current.schema || !current.valid) return false;
       return publish({ ...current.schema, settings: edit(current.schema.settings ?? {}) });
+    },
+    loadJson(text: string): { json: string | null; errors: Diagnostic[] } {
+      const parsed = importSchema(text, { customFields: registered.fields.map(field => field.component) });
+      if (!parsed.schema) return { json: null, errors: parsed.diagnostics };
+      if (!publish(parsed.schema, null, 'load')) return { json: null, errors: store.getState().errors };
+      return { json: JSON.stringify(parsed.schema), errors: [] };
     },
     copySelected() { return selectedEdit(copyNode); },
     deleteSelected() { return selectedEdit(deleteNode); },

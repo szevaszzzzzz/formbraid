@@ -53,6 +53,11 @@
 .formbraid .formbraid-designer-property-error { color: var(--formbraid-destructive); font-size: .75rem; }
 .formbraid .formbraid-designer-errors ul { padding-inline-start: 1rem; }
 .formbraid .formbraid-designer-errors small { display: block; }
+.formbraid .formbraid-designer-workflow-dialog { grid-template-columns: minmax(0, 1fr); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.formbraid .formbraid-designer-preview-dialog { width: min(64rem, calc(100% - 2rem)); max-width: calc(100% - 2rem); }
+.formbraid .formbraid-designer-preview-form { min-width: 0; }
+.formbraid .formbraid-designer-preview-form[data-device="mobile"] { width: 390px; max-width: 100%; margin-inline: auto; }
+.formbraid .formbraid-designer-preview-result { max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 @container (max-width: 54rem) {
   .formbraid .formbraid-designer-panels { grid-template-columns: minmax(0, 1fr); }
   .formbraid .formbraid-designer-grid { display: flex; }

@@ -7,7 +7,7 @@ export interface PendingEdit extends HistoryState {
   selectionEpoch: number;
   replay: boolean;
 }
-export type HistoryAction = 'edit' | 'undo' | 'redo';
+export type HistoryAction = 'edit' | 'load' | 'undo' | 'redo';
 const limit = 100;
 
 export function planHistory(state: HistoryState, from: HistorySnapshot, to: HistorySnapshot, action: HistoryAction, selectionEpoch: number): PendingEdit {
@@ -15,5 +15,5 @@ export function planHistory(state: HistoryState, from: HistorySnapshot, to: Hist
     past: state.past.slice(0, -1), future: [...state.future, from].slice(-limit) };
   if (action === 'redo') return { from, to, selectionEpoch, replay: true,
     past: [...state.past, from].slice(-limit), future: state.future.slice(0, -1) };
-  return { from, to, selectionEpoch, replay: false, past: [...state.past, from].slice(-limit), future: [] };
+  return { from, to, selectionEpoch, replay: action === 'load', past: [...state.past, from].slice(-limit), future: [] };
 }
