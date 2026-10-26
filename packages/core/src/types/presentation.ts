@@ -23,6 +23,8 @@ export interface NodeState {
 
 export interface FormSettings {
   label?: LabelSettings;
+  /** 全表控件尺寸；默认保留组件原有尺寸，密度另行控制字段间距。 */
+  size?: 'sm' | 'default' | 'lg';
   density?: 'comfortable' | 'compact';
   responsive?: {
     mobileBreakpoint?: number;

@@ -117,6 +117,7 @@ class SchemaChecker {
   private settings: Check = (value, path) => {
     this.record(value, path, {
       label: (label, location) => { this.record(label, location, this.labelShape()); },
+      size: this.oneOf(['sm', 'default', 'lg']),
       density: this.oneOf(['comfortable', 'compact']),
       responsive: (responsive, location) => { this.record(responsive, location, { mobileBreakpoint: this.positive }); },
     });
