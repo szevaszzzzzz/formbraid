@@ -46,3 +46,10 @@
 .formbraid .formbraid-tabs-list-line {
   @apply formbraid:gap-1 formbraid:bg-transparent;
 }
+
+.formbraid .formbraid-dropdown-menu-content {
+  @apply formbraid:z-50 formbraid:max-h-(--available-height) formbraid:origin-(--transform-origin) formbraid:overflow-x-hidden formbraid:overflow-y-auto formbraid:outline-none formbraid:data-closed:overflow-hidden formbraid:data-open:animate-in formbraid:data-closed:animate-out formbraid:data-closed:fade-out-0 formbraid:data-open:fade-in-0 formbraid:data-closed:zoom-out-95 formbraid:data-open:zoom-in-95 formbraid:data-[side=bottom]:slide-in-from-top-2 formbraid:data-[side=left]:slide-in-from-right-2 formbraid:data-[side=right]:slide-in-from-left-2 formbraid:data-[side=top]:slide-in-from-bottom-2 formbraid:ring-foreground/10 formbraid:bg-popover formbraid:text-popover-foreground formbraid:min-w-32 formbraid:rounded-lg formbraid:p-1 formbraid:shadow-md formbraid:ring-1 formbraid:duration-100;
+}
+.formbraid .formbraid-dropdown-menu-item {
+  @apply formbraid:relative formbraid:flex formbraid:cursor-default formbraid:items-center formbraid:outline-hidden formbraid:select-none formbraid:data-disabled:pointer-events-none formbraid:data-disabled:opacity-50 formbraid:[&_svg]:pointer-events-none formbraid:[&_svg]:shrink-0 formbraid:focus:bg-accent formbraid:focus:text-accent-foreground formbraid:gap-1.5 formbraid:rounded-md formbraid:px-1.5 formbraid:py-1 formbraid:text-sm formbraid:[&_svg:not([class*='size-'])]:size-4;
+}

@@ -3,7 +3,7 @@ import { Button, Checkbox, Input } from '@formbraid/renderer/ui';
 import type { DesignerController } from '../state/use-designer';
 import { nodeTitle } from '../state/catalog';
 import { setNodeValue, setProperty } from '../state/schema';
-import { BooleanProperty, DraftProperty, PathProperty, SelectProperty, TextProperty } from './property-controls';
+import { BooleanProperty, DraftProperty, PathProperty, RadioProperty, SelectProperty, TextProperty } from './property-controls';
 
 interface PropertySpec { key: string; label: string; kind: 'text' | 'number' }
 const props: Partial<Record<SchemaNode['component'], PropertySpec[]>> = {
@@ -56,8 +56,8 @@ export function NodeInspector({ designer }: { designer: DesignerController }) {
     <details className="formbraid-designer-more"><summary>更多属性</summary><div className="formbraid-designer-stack">
       <label className="formbraid-designer-property">节点 ID<Input readOnly value={node.id} /></label>
       <TextProperty label="帮助说明" value={node.label?.help ?? ''} onChange={value => property('label', 'help', value)} multiline />
-      <SelectProperty label="标签位置" value={node.label?.position} options={[{ label: '左侧', value: 'start' }, { label: '上方', value: 'top' }]} onChange={value => property('label', 'position', value)} />
-      <SelectProperty label="标签对齐" value={node.label?.align} options={[{ label: '起始', value: 'start' }, { label: '居中', value: 'center' }, { label: '末尾', value: 'end' }]} onChange={value => property('label', 'align', value)} />
+      <RadioProperty label="标签位置" value={node.label?.position} options={[{ label: '左侧', value: 'start' }, { label: '上方', value: 'top' }]} onChange={value => property('label', 'position', value)} />
+      <RadioProperty label="标签对齐" value={node.label?.align} options={[{ label: '起始', value: 'start' }, { label: '居中', value: 'center' }, { label: '末尾', value: 'end' }]} onChange={value => property('label', 'align', value)} />
       <DraftProperty label="标签宽度" kind="number" value={node.label?.width} onApply={value => property('label', 'width', value)} />
       <BooleanProperty label="可见" value={node.state?.visible ?? true} onChange={value => property('state', 'visible', value)} />
       <BooleanProperty label="只读" value={node.state?.readOnly ?? false} onChange={value => property('state', 'readOnly', value)} />
@@ -71,14 +71,14 @@ export function NodeInspector({ designer }: { designer: DesignerController }) {
           onApply={value => property('validation', key, value)} />)}
         {numeric && ['min', 'max'].map((key, index) => <DraftProperty key={key} label={index ? '最大值' : '最小值'} kind="number" value={validationData?.[key]}
           onApply={value => property('validation', key, value)} />)}
-        {text && <SelectProperty label="格式校验" value={'format' in (validation ?? {}) ? (validation as { format?: string }).format : undefined}
+        {text && <RadioProperty label="格式校验" value={'format' in (validation ?? {}) ? (validation as { format?: string }).format : undefined}
           options={[{ label: '邮箱', value: 'email' }, { label: '网址', value: 'url' }]} onChange={value => property('validation', 'format', value)} />}
       </>}
       {(props[node.component] ?? []).filter(item => node.kind === 'field' && node.component !== 'toggle' && item.key !== 'placeholder').map(item =>
         <DraftProperty key={item.key} label={item.label} value={data?.[item.key]} kind={item.kind} onApply={value => property('props', item.key, value)} />)}
       {['radio-group', 'checkbox-group', 'select'].includes(node.component) && <DraftProperty label="静态选项" value={'choices' in node ? node.choices?.items as unknown as JsonValue : undefined}
         onApply={value => designer.update(node.id, current => setNodeValue(current, 'choices', value === undefined ? undefined : { items: value }))} />}
-      {['radio-group', 'checkbox-group'].includes(node.component) && <SelectProperty label="选项排列" value={data?.orientation} options={orientations} onChange={value => property('props', 'orientation', value)} />}
+      {['radio-group', 'checkbox-group'].includes(node.component) && <RadioProperty label="选项排列" value={data?.orientation} options={orientations} onChange={value => property('props', 'orientation', value)} />}
       {node.component === 'select' && <BooleanProperty label="允许清空" value={data?.clearable !== false} onChange={value => property('props', 'clearable', value)} />}
       {definition && <DraftProperty label="字段属性 JSON" value={data} onApply={value => designer.update(node.id, current => setNodeValue(current, 'props', value))} />}
     </div></details>

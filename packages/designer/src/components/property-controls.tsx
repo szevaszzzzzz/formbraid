@@ -1,6 +1,27 @@
 import { useEffect, useId, useState } from 'react';
 import type { JsonPrimitive, JsonValue } from '@formbraid/core';
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@formbraid/renderer/ui';
+import { Button, Input, RadioGroup, RadioItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@formbraid/renderer/ui';
+
+interface ChoicePropertyProps {
+  label: string; value: JsonValue | undefined; options: readonly { label: string; value: JsonPrimitive }[];
+  onChange(value: JsonPrimitive | undefined): void; allowUnset?: boolean;
+}
+
+
+/** 两种展示共用 token 映射，避免 null / undefined / 数字 / 字符串被控件值混淆。 */
+function propertyChoices({ value, options, onChange, allowUnset = true }: Omit<ChoicePropertyProps, 'label'>) {
+  const items = [...(allowUnset ? [{ label: '使用默认配置', value: 'unset' }] : []), ...options.map((item, index) => ({ label: item.label, value: `option-${index}` }))];
+  const index = options.findIndex(item => Object.is(item.value, value));
+  const selected = value === undefined ? 'unset' : index < 0 ? null : `option-${index}`;
+  function onValueChange(next: unknown) {
+    if (next === 'unset') onChange(undefined);
+    else if (typeof next === 'string' && next.startsWith('option-')) {
+      const option = options[Number(next.slice(7))];
+      if (option) onChange(option.value);
+    }
+  }
+  return { items, selected, onValueChange };
+}
 
 export function TextProperty({ label, value, onChange, multiline = false }: { label: string; value: string; onChange(value: string): void; multiline?: boolean }) {
   const id = useId();
@@ -14,17 +35,27 @@ export function BooleanProperty({ label, value, onChange }: { label: string; val
   return <div className="formbraid-designer-choice"><Switch id={id} checked={value} onCheckedChange={onChange} /><label htmlFor={id}>{label}</label></div>;
 }
 
-export function SelectProperty({ label, value, options, onChange }: { label: string; value: JsonValue | undefined; options: readonly { label: string; value: JsonPrimitive }[]; onChange(value: JsonPrimitive | undefined): void }) {
+export function SelectProperty({ label, value, options, onChange, allowUnset = true }: ChoicePropertyProps) {
   const id = useId();
-  const items = [{ label: '使用默认配置', value: 'unset' }, ...options.map((item, index) => ({ label: item.label, value: `option-${index}` }))];
-  const index = options.findIndex(item => Object.is(item.value, value));
-  const selected = value === undefined ? 'unset' : index < 0 ? null : `option-${index}`;
+  const { items, selected, onValueChange } = propertyChoices({ value, options, onChange, allowUnset });
   return <div className="formbraid-designer-property"><label htmlFor={id}>{label}</label>
-    <Select items={items} value={selected} onValueChange={next => { if (next === 'unset') onChange(undefined); else if (next !== null) onChange(options[Number(next.slice(7))]!.value); }}>
+    <Select items={items} value={selected} onValueChange={onValueChange}>
       <SelectTrigger id={id}><SelectValue placeholder="当前值不在选项中" /></SelectTrigger>
       <SelectContent>{items.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
     </Select>
   </div>;
+}
+
+/** 内置短枚举直接展示；默认配置仍表示删除覆盖值，而非写入一个默认值。 */
+export function RadioProperty({ label, value, options, onChange, allowUnset = true }: ChoicePropertyProps) {
+  const id = useId();
+  const { items, selected, onValueChange } = propertyChoices({ value, options, onChange, allowUnset });
+  return <fieldset className="formbraid-designer-radio-property"><legend id={id}>{label}</legend>
+    <RadioGroup aria-labelledby={id} className="formbraid-designer-radio-options" value={selected}
+      onValueChange={onValueChange}>
+      {items.map(item => <label key={item.value} className="formbraid-designer-choice"><RadioItem value={item.value} /><span>{item.label}</span></label>)}
+    </RadioGroup>
+  </fieldset>;
 }
 
 /** 非完整数字、JSON 等保留为局部草稿；点击应用才提交整个属性。 */

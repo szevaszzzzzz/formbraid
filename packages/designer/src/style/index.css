@@ -11,6 +11,8 @@
 @theme inline {
   --color-background: var(--formbraid-background);
   --color-foreground: var(--formbraid-foreground);
+  --color-accent: var(--formbraid-accent);
+  --color-accent-foreground: var(--formbraid-accent-foreground);
   --color-popover: var(--formbraid-popover);
   --color-popover-foreground: var(--formbraid-popover-foreground);
   --color-muted: var(--formbraid-muted);
