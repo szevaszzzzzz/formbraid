@@ -36,7 +36,7 @@ function PreviewForm({ designer }: { designer: DesignerController }) {
 export function DesignerPreview({ designer }: { designer: DesignerController }) {
   const [open, setOpen] = useState(false);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button variant="outline" />}>预览</DialogTrigger>
+    <DialogTrigger render={<Button />}>预览</DialogTrigger>
     <DialogContent className="formbraid-designer-workflow-dialog formbraid-designer-preview-dialog">{open && <PreviewForm designer={designer} />}</DialogContent>
   </Dialog>;
 }

@@ -1,18 +1,25 @@
 import { Button, UiRoot } from '@formbraid/renderer/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { ComponentProps, KeyboardEvent } from 'react';
+import { Copy, Redo2, Trash2, Undo2 } from 'lucide-react';
 import type { FormDesignerProps } from './types/designer';
 import { useDesigner } from './state/use-designer';
-import { nodeTitle } from './state/catalog';
 import { designerFocusTarget } from './shared/node-focus';
 import { DesignerFrame } from './components/designer-frame';
 import { FieldPalette } from './components/field-palette';
 import { DesignerCanvas } from './components/designer-canvas';
+import { CanvasNavigation } from './components/canvas-navigation';
 import { DesignerDnd } from './drag/designer-dnd';
 import { DesignerInspector } from './components/designer-inspector';
 import { Diagnostics } from './components/diagnostics';
 import { SchemaDialogs } from './components/schema-dialogs';
 import { DesignerPreview } from './components/designer-preview';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+
+function EditorAction({ label, children, ...props }: ComponentProps<typeof Button> & { label: string }) {
+  return <Tooltip><TooltipTrigger aria-label={label} render={<Button variant="outline" size="icon" title={label} {...props} />}>{children}</TooltipTrigger>
+    <TooltipContent>{label}</TooltipContent></Tooltip>;
+}
 
 /** 受控结构与属性编辑；填写值由独立 FormRenderer 实例管理。 */
 export function FormDesigner(props: FormDesignerProps) {
@@ -50,19 +57,22 @@ export function FormDesigner(props: FormDesignerProps) {
   return <DesignerDnd designer={designer} container={root}><DesignerFrame ref={setRoot} className={`formbraid-designer-editor ${props.className ?? ''}`} style={props.style}
     onFocusCapture={event => { if (event.target instanceof HTMLElement) focused.current = event.target; }}
     onKeyDown={shortcut}
-    toolbar={<><div className="formbraid-designer-actions">
-      <Button variant="outline" disabled={!designer.canUndo} onClick={designer.undo} aria-keyshortcuts="Control+Z Meta+Z">撤销</Button>
-      <Button variant="outline" disabled={!designer.canRedo} onClick={designer.redo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y">重做</Button>
-      <Button variant="outline" disabled={!designer.selected} onClick={designer.copySelected} aria-keyshortcuts="Control+D Meta+D">复制</Button>
-      <Button variant="outline" disabled={!designer.selected} onClick={designer.deleteSelected} aria-keyshortcuts="Delete" title="删除节点及子节点，清理相关联动；可撤销恢复。">删除</Button>
-      <Button variant="outline" onClick={() => designer.select(null)}>选择表单根级</Button>
-      <SchemaDialogs designer={designer} />
-      <DesignerPreview designer={designer} />
-    </div><span className="formbraid-designer-note" role="status">
-      {designer.selected ? `已选择：${nodeTitle(designer.selected.node, designer.catalog)}` : '已选择：表单根级'} · {designer.index.size} 个节点
-    </span></>}
+    toolbar={<>
+      <div className="formbraid-designer-actions" role="group" aria-label="编辑历史">
+        <EditorAction label="撤销" disabled={!designer.canUndo} onClick={designer.undo} aria-keyshortcuts="Control+Z Meta+Z"><Undo2 aria-hidden="true" /></EditorAction>
+        <EditorAction label="重做" disabled={!designer.canRedo} onClick={designer.redo} aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"><Redo2 aria-hidden="true" /></EditorAction>
+      </div>
+      <div className="formbraid-designer-actions" role="group" aria-label="选中组件操作">
+        <EditorAction label="复制" disabled={!designer.selected} onClick={designer.copySelected} aria-keyshortcuts="Control+D Meta+D"><Copy aria-hidden="true" /></EditorAction>
+        <EditorAction label="删除" disabled={!designer.selected} onClick={designer.deleteSelected} aria-keyshortcuts="Delete" title="删除节点及子节点，清理相关联动；可撤销恢复。"><Trash2 aria-hidden="true" /></EditorAction>
+      </div>
+      <div className="formbraid-designer-actions" role="group" aria-label="表单操作">
+        <SchemaDialogs designer={designer} />
+        <DesignerPreview designer={designer} />
+      </div></>}
+    canvasHeader={<CanvasNavigation designer={designer} />}
     palette={<FieldPalette designer={designer} />}
-    inspector={<><DesignerInspector key={designer.selected?.node.id ?? 'root'} designer={designer} /><Diagnostics errors={designer.errors} /></>}>
+    inspector={<DesignerInspector key={designer.selected?.node.id ?? 'root'} designer={designer} />}>
     <DesignerCanvas designer={designer} />
   </DesignerFrame></DesignerDnd>;
 }

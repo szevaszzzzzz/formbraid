@@ -1,14 +1,38 @@
 /* Panel arrangement belongs to DesignerFrame; generic control values stay in ui.css. */
-.formbraid-designer { container-type: inline-size; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.formbraid .formbraid-designer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.formbraid-designer { container: formbraid-designer / inline-size; display: flex; flex-direction: column; gap: 1rem; height: 100%; min-height: 0; min-width: 0; }
+.formbraid-designer > .formbraid-portal { display: contents; }
+.formbraid .formbraid-designer-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; min-width: 0; }
+.formbraid .formbraid-designer-toolbar { display: flex; margin-inline-start: auto; align-items: center; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; min-width: 0; }
 .formbraid .formbraid-designer-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.formbraid .formbraid-designer-panels { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(14rem, 18rem); gap: 1rem; }
-.formbraid-designer-editor > .formbraid-designer-panels { grid-template-columns: minmax(14rem, 16rem) minmax(0, 1fr) minmax(14rem, 18rem); }
-.formbraid .formbraid-designer-panel { min-width: 0; }
-.formbraid .formbraid-designer-panel > [data-slot="card-content"] { min-width: 0; }
+.formbraid .formbraid-designer-toolbar > .formbraid-designer-actions { flex-wrap: nowrap; }
+.formbraid .formbraid-designer-toolbar > .formbraid-designer-actions + .formbraid-designer-actions { border-inline-start: 1px solid var(--formbraid-border); padding-inline-start: .75rem; }
+.formbraid .formbraid-designer-workspaces { display: none; flex-shrink: 0; align-items: center; gap: .5rem; }
+.formbraid .formbraid-designer-panels { display: grid; flex: 1; min-height: 0; min-width: 0; grid-template-columns: 15rem minmax(0, 1fr) 20rem; grid-template-rows: minmax(0, 1fr); gap: 1rem; }
+.formbraid .formbraid-designer-panel { min-height: 0; min-width: 0; }
+.formbraid .formbraid-designer-panel[hidden] { display: none; }
+.formbraid .formbraid-designer-panel > [data-slot="card-header"] { flex-shrink: 0; }
+.formbraid .formbraid-designer-panel > [data-slot="card-content"] { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.formbraid .formbraid-designer-palette > [data-slot="card-content"] { scrollbar-gutter: auto; }
+.formbraid .formbraid-designer-canvas-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+.formbraid .formbraid-designer-path { flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding-block: .25rem; }
+.formbraid .formbraid-designer-path > ol { display: flex; align-items: center; width: max-content; list-style: none; padding: 0; margin: 0; gap: .25rem; }
+.formbraid .formbraid-designer-path li { display: flex; flex-shrink: 0; align-items: center; gap: .25rem; min-width: 0; }
+.formbraid .formbraid-designer-path li > svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--formbraid-muted-foreground); }
+.formbraid .formbraid-designer-path .formbraid-button > span, .formbraid .formbraid-designer-path-current { display: block; max-width: 12rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.formbraid .formbraid-designer-path-current { padding: .25rem .5rem; font-size: .875rem; font-weight: 500; }
+.formbraid .formbraid-designer-node-count { flex-shrink: 0; white-space: nowrap; }
 .formbraid .formbraid-designer-stack, .formbraid .formbraid-designer-property { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.formbraid .formbraid-designer-property-groups { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.formbraid .formbraid-designer-property-heading { margin: 0; font-size: .875rem; font-weight: 500; }
+.formbraid .formbraid-designer-property-value { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.formbraid .formbraid-designer-property-value > input { flex: 1; min-width: 0; }
+.formbraid-designer-editor > .formbraid-designer-panels > .formbraid-designer-inspector > [data-slot="card-content"] { display: flex; overflow: hidden; }
+.formbraid .formbraid-designer-inspector[data-slot="tabs"] { flex: 1; min-height: 0; min-width: 0; }
+.formbraid .formbraid-designer-inspector > [data-slot="tabs-list"] { flex-shrink: 0; }
+.formbraid .formbraid-designer-inspector > [data-slot="tabs-content"] { min-height: 0; padding-block: .5rem; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .formbraid .formbraid-designer-inspector > [data-slot="tabs-content"][inert] { display: none; }
 .formbraid .formbraid-designer-palette-heading { margin: 0; font-size: .875rem; font-weight: 500; }
+.formbraid .formbraid-designer-palette > [data-slot="card-content"] > .formbraid-designer-stack { padding-block: .5rem; }
 .formbraid .formbraid-designer-palette-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .formbraid .formbraid-designer-palette-item { justify-content: flex-start; min-width: 0; touch-action: none; cursor: grab; }
 .formbraid .formbraid-designer-palette-item > span { overflow: hidden; text-overflow: ellipsis; }
@@ -19,18 +43,24 @@
 .formbraid .formbraid-designer-radio-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .formbraid .formbraid-designer-choice > input { min-width: 0; }
 .formbraid .formbraid-designer-note { margin: 0; color: var(--formbraid-muted-foreground); font-size: .75rem; overflow-wrap: anywhere; }
-.formbraid .formbraid-designer-node-list { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--formbraid-field-gap); min-width: 0; }
-.formbraid .formbraid-designer-canvas > [data-slot="card-content"] { display: flex; flex: 1; min-height: 16rem; }
-.formbraid .formbraid-designer-canvas-content { --formbraid-designer-device: desktop; display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.formbraid .formbraid-designer-canvas-content > .formbraid-designer-node-list { flex: 1; }
-.formbraid .formbraid-designer-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: var(--formbraid-grid-gap); }
+.formbraid .formbraid-designer-node-list { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--formbraid-field-gap) + .5rem); min-width: 0; }
+.formbraid .formbraid-designer-canvas > [data-slot="card-content"] { display: flex; padding-block: 1rem; background: var(--formbraid-muted); }
+.formbraid .formbraid-designer-canvas-content { --formbraid-designer-device: desktop; display: flex; flex-direction: column; align-self: flex-start; flex: 1; width: 100%; max-width: 70rem; min-height: 100%; min-width: 0; margin-inline: auto; padding: 1rem 1rem 2rem; background: var(--formbraid-background); }
+.formbraid .formbraid-designer-canvas-content > .formbraid-designer-node-list { flex: 1 0 auto; }
+.formbraid .formbraid-designer-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); column-gap: var(--formbraid-grid-gap); row-gap: max(var(--formbraid-grid-gap), calc(var(--formbraid-field-gap) + .5rem)); }
 .formbraid .formbraid-designer-grid > .formbraid-designer-node, .formbraid .formbraid-designer-grid > .formbraid-designer-placeholder { grid-column: span var(--formbraid-designer-span, 24); }
-.formbraid .formbraid-designer-node { position: relative; border-radius: var(--formbraid-radius-md); min-width: 0; outline-offset: 0; cursor: grab; }
+/* Editing space is stable across hover/selection. Structural wrappers reuse their children's inset. */
+.formbraid .formbraid-designer-node { position: relative; padding: .5rem; border-radius: var(--formbraid-radius-md); min-width: 0; outline-offset: 0; cursor: grab; }
+.formbraid .formbraid-designer-node:is([data-component="grid"], [data-component="grid-column"], [data-component="card"]) { padding: 0; }
+/* One footer at each painted container lets the last descendant's toolbar escape its outline safely. */
+.formbraid .formbraid-designer-node > [data-slot="card"] > [data-slot="card-content"] { padding-block-end: 1rem; }
+.formbraid .formbraid-designer-node > .formbraid-repeater > .formbraid-designer-node-list { padding-block-end: 2rem; }
+.formbraid .formbraid-designer-node > .formbraid-designer-node-list + .formbraid-designer-note { display: block; margin-block-start: 2rem; }
 .formbraid .formbraid-designer-node:hover:not(:has(.formbraid-designer-node:hover)) { outline: 1px dashed var(--formbraid-border); }
 .formbraid .formbraid-designer-node[data-selected="true"], .formbraid .formbraid-designer-node:focus-within:not(:has(.formbraid-designer-node:focus-within)) { outline: 1px solid var(--formbraid-ring); }
 .formbraid .formbraid-designer-node[data-dragging="true"] { opacity: .5; cursor: grabbing; }
 .formbraid .formbraid-designer-node[data-drag-preview-hidden="true"] { position: absolute; opacity: 0; pointer-events: none; }
-.formbraid .formbraid-designer-node-actions { position: absolute; bottom: 0; right: 0; z-index: 2; display: none; align-items: center; width: max-content; min-width: 0; background: color-mix(in oklab, var(--formbraid-popover) 50%, transparent); color: var(--formbraid-foreground); backdrop-filter: blur(4px); border: 1px solid var(--formbraid-border); border-radius: var(--formbraid-radius-md); box-shadow: 0 1px 2px rgb(0 0 0 / .05); cursor: default; }
+.formbraid .formbraid-designer-node-actions { position: absolute; top: calc(100% + .25rem); right: 0; z-index: 2; display: none; align-items: center; width: max-content; min-width: 0; background: color-mix(in oklab, var(--formbraid-popover) 50%, transparent); color: var(--formbraid-foreground); backdrop-filter: blur(4px); border: 1px solid var(--formbraid-border); border-radius: var(--formbraid-radius-md); box-shadow: 0 1px 2px rgb(0 0 0 / .05); cursor: default; }
 .formbraid .formbraid-designer-node-actions:is(:hover, :focus-within) { background: var(--formbraid-popover); }
 .formbraid .formbraid-designer-node-actions[data-compact="true"] { max-width: 100%; }
 .formbraid .formbraid-designer-node[data-selected="true"] > .formbraid-designer-node-actions { display: flex; }
@@ -46,6 +76,8 @@
 .formbraid .formbraid-designer-drag-preview { box-sizing: border-box; display: flex; align-items: center; gap: .5rem; max-width: 24rem; padding: .5rem .75rem; border: 1px solid var(--formbraid-border); border-radius: var(--formbraid-radius-lg); background: var(--formbraid-background); overflow-wrap: anywhere; }
 .formbraid .formbraid-designer-drag-preview > svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 .formbraid .formbraid-designer-field-preview { min-width: 0; pointer-events: none; }
+/* Embedded previews share the canvas/card surface so square roots cannot cover rounded node outlines. */
+.formbraid .formbraid-designer-field-preview > .formbraid-renderer { background: transparent; }
 .formbraid .formbraid-designer-more > summary { cursor: pointer; }
 .formbraid .formbraid-designer-more > div { padding-top: 1rem; }
 .formbraid .formbraid-designer-errors { color: var(--formbraid-destructive); font-size: .75rem; margin-top: 1rem; overflow-wrap: anywhere; }
@@ -58,7 +90,8 @@
 .formbraid .formbraid-designer-preview-form { min-width: 0; }
 .formbraid .formbraid-designer-preview-form[data-device="mobile"] { width: 390px; max-width: 100%; margin-inline: auto; }
 .formbraid .formbraid-designer-preview-result { max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-@container (max-width: 54rem) {
+@container formbraid-designer (width < 64rem) {
+  .formbraid .formbraid-designer-workspaces { display: flex; }
   .formbraid .formbraid-designer-panels { grid-template-columns: minmax(0, 1fr); }
   .formbraid .formbraid-designer-grid { display: flex; }
   .formbraid .formbraid-designer-canvas-content { --formbraid-designer-device: mobile; }

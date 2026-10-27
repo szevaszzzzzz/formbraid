@@ -40,7 +40,8 @@ function CanvasList({ designer, nodes, parent, device }: { designer: DesignerCon
   }
   return <SortableContext items={entries.map(entry => entry.id)} strategy={projectedSorting}><ol ref={drop.setNodeRef} data-canvas-list={parentId ?? ''} data-empty={empty}
     className={`formbraid-designer-node-list ${grid ? 'formbraid-designer-grid' : ''}`} aria-label={`${title}的节点`}
-    style={grid && parent.props?.gap !== undefined ? { gap: parent.props.gap } : undefined}>
+    style={grid && parent.props?.gap !== undefined ? { columnGap: parent.props.gap,
+      rowGap: `max(${parent.props.gap}px, calc(var(--formbraid-field-gap) + .5rem))` } : undefined}>
     {entries.map(entry => entry.element)}
     {empty && <li className="formbraid-designer-empty"><span className="formbraid-designer-note">{parentId === null ? '将左侧组件拖到此处，开始设计表单。' : '拖拽组件到此处，或选中此容器后点击添加。'}</span></li>}
   </ol></SortableContext>;

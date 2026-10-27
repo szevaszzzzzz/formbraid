@@ -9,8 +9,7 @@ import { usePaletteItem } from '../drag/use-drag';
 export function FieldPalette({ designer }: { designer: DesignerController }) {
   const groups = [...new Set(designer.catalog.map(item => item.group))];
   return <div className="formbraid-designer-stack">
-    <p className="formbraid-designer-note">拖拽到画布，或点击添加。</p>
-    <p className="formbraid-designer-note" role="status">点击添加到：{designer.target ? nodeTitle(designer.target.node, designer.catalog) : '表单根级'}</p>
+    <p className="formbraid-designer-note" role="status">拖拽到画布，或点击添加到：{designer.target ? nodeTitle(designer.target.node, designer.catalog) : '表单根级'}</p>
     {groups.map(group => <section key={group} className="formbraid-designer-stack" aria-label={group}>
       <h3 className="formbraid-designer-palette-heading">{group}</h3>
       <div className="formbraid-designer-palette-grid">

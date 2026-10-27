@@ -74,7 +74,8 @@ export function DesignerDnd({ designer, container, children }: { designer: Desig
     if (args.pointerCoordinates) {
       const point = args.pointerCoordinates;
       const rootElement = args.droppableContainers.find(entry => entry.id === listId(null))?.node.current;
-      if (!rootElement || !rectContains(rootElement.getBoundingClientRect(), point)) {
+      const viewport = root.current?.querySelector('.formbraid-designer-canvas > [data-slot="card-content"]');
+      if (!rootElement || !viewport || !rectContains(viewport.getBoundingClientRect(), point) || !rectContains(rootElement.getBoundingClientRect(), point)) {
         resolved.current = emptyPreview; lastPoint.current = null; return [];
       }
       if (lastPoint.current?.x === point.x && lastPoint.current.y === point.y) {
@@ -166,7 +167,9 @@ export function DesignerDnd({ designer, container, children }: { designer: Desig
   };
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates, scrollBehavior: 'auto' }));
   // 实时占位已接管布局；源节点脱流不应触发库的回源滚动补偿。
-  return <DndContext id={id} sensors={sensors} collisionDetection={collision} autoScroll={{ layoutShiftCompensation: false }} measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+  return <DndContext id={id} sensors={sensors} collisionDetection={collision} autoScroll={{ layoutShiftCompensation: false,
+    canScroll: element => element === root.current?.querySelector('.formbraid-designer-canvas > [data-slot="card-content"]'),
+  }} measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
     accessibility={{ restoreFocus: false, ...(container ? { container } : {}), screenReaderInstructions: { draggable: '按空格或回车开始拖动，方向键选择可用位置，再按空格或回车放下，Escape 取消。' },
       announcements: {
         onDragStart: ({ active }) => `开始拖动${(active.data.current as DragData).title}。`,

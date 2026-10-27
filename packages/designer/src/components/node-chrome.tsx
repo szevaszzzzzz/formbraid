@@ -10,7 +10,7 @@ import { useDragView } from '../drag/drag-context';
 import type { useCanvasNode } from '../drag/use-drag';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
 
-/** 操作条只叠放，不占用表单空间；窄节点将完整操作收入实例内菜单。 */
+/** 操作条叠放在节点框外的固定留白中；窄节点将完整操作收入实例内菜单。 */
 export function NodeChrome({ designer, node, selected, drag }: {
   designer: DesignerController; node: SchemaNode; selected: boolean; drag: ReturnType<typeof useCanvasNode>;
 }) {
