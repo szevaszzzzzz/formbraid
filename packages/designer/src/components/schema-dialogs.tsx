@@ -51,7 +51,7 @@ function LoadJson({ designer }: { designer: DesignerController }) {
     finally { if (version === readVersion.current) setReading(false); }
   }
   return <>
-    <DialogHeader><DialogTitle>加载 JSON</DialogTitle><DialogDescription>粘贴或选择原生 Schema JSON。应用后替换当前表单，可撤销；未应用的属性草稿会丢弃。</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>加载 JSON</DialogTitle><DialogDescription>粘贴或选择原生 Schema JSON。应用后替换当前表单，可撤销；未生效的属性草稿会丢弃。</DialogDescription></DialogHeader>
     <label className="formbraid-designer-property" htmlFor={`${id}-file`}>选择 JSON 文件
       <Input id={`${id}-file`} type="file" accept=".json,application/json" onChange={event => { void readFile(event.target.files?.[0]); }} />
     </label>
@@ -71,13 +71,13 @@ export function SchemaDialogs({ designer }: { designer: DesignerController }) {
   const [saveOpen, setSaveOpen] = useState(false);
   const [loadOpen, setLoadOpen] = useState(false);
   return <>
-    <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
-      <DialogTrigger render={<Button variant="outline" />}>保存 JSON</DialogTrigger>
-      <DialogContent className="formbraid-designer-workflow-dialog">{saveOpen && <SaveJson designer={designer} />}</DialogContent>
-    </Dialog>
     <Dialog open={loadOpen} onOpenChange={setLoadOpen}>
       <DialogTrigger render={<Button variant="outline" />}>加载 JSON</DialogTrigger>
       <DialogContent className="formbraid-designer-workflow-dialog">{loadOpen && <LoadJson designer={designer} />}</DialogContent>
+    </Dialog>
+    <Dialog open={saveOpen} onOpenChange={setSaveOpen}>
+      <DialogTrigger render={<Button variant="outline" />}>保存 JSON</DialogTrigger>
+      <DialogContent className="formbraid-designer-workflow-dialog">{saveOpen && <SaveJson designer={designer} />}</DialogContent>
     </Dialog>
   </>;
 }

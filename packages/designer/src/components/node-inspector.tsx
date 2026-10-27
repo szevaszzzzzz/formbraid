@@ -39,18 +39,18 @@ export function NodeInspector({ designer }: { designer: DesignerController }) {
   return <div className="formbraid-designer-stack">
     <p className="formbraid-designer-note">正在编辑：{nodeTitle(node, designer.catalog)}</p>
     <TextProperty label="标签" value={node.label?.text ?? ''} onChange={value => property('label', 'text', value)} />
-    {'binding' in node && <PathProperty path={node.binding.path} onApply={path => designer.update(node.id, current => 'binding' in current ? { ...current, binding: { path } } : current)} />}
+    {'binding' in node && <PathProperty path={node.binding.path} onChange={path => designer.update(node.id, current => 'binding' in current ? { ...current, binding: { path } } : current)} />}
     {node.kind === 'field' && <InitialValue node={node} fallback={definition?.defaultValue} onChange={initial} />}
     {node.kind === 'field' && node.initialValue === null && <p className="formbraid-designer-note">当前默认值为空值；可在“更多属性”中编辑其 JSON 表达。</p>}
     {(node.kind === 'field' || node.kind === 'collection') && <BooleanProperty label="必填" value={validation?.required ?? false} onChange={value => property('validation', 'required', value)} />}
     {['text-input', 'text-area', 'number-input', 'select', 'date-picker'].includes(node.component) && <TextProperty label="占位提示" value={typeof data?.placeholder === 'string' ? data.placeholder : ''} onChange={value => property('props', 'placeholder', value)} />}
     {(props[node.component] ?? []).filter(item => item.key !== 'placeholder' && (node.kind !== 'field' || ['toggle'].includes(node.component))).map(item =>
-      <DraftProperty key={item.key} label={item.label} value={data?.[item.key]} kind={item.kind} onApply={value => property('props', item.key, value)} />)}
+      <DraftProperty key={item.key} label={item.label} value={data?.[item.key]} kind={item.kind} onChange={value => property('props', item.key, value)} />)}
     {definition?.properties?.map(item => {
       const value = Object.hasOwn(data ?? {}, item.key) ? data![item.key] : definition.defaultProps?.[item.key];
       if (item.control === 'boolean') return <BooleanProperty key={item.key} label={item.label} value={value === true} onChange={value => property('props', item.key, value)} />;
       if (item.control === 'select') return <SelectProperty key={item.key} label={item.label} value={value} options={item.options!} onChange={value => property('props', item.key, value)} />;
-      return <DraftProperty key={item.key} label={item.label} value={value} kind={item.control} onApply={value => property('props', item.key, value)} />;
+      return <DraftProperty key={item.key} label={item.label} value={value} kind={item.control} onChange={value => property('props', item.key, value)} />;
     })}
 
     <details className="formbraid-designer-more"><summary>更多属性</summary><div className="formbraid-designer-stack">
@@ -58,29 +58,30 @@ export function NodeInspector({ designer }: { designer: DesignerController }) {
       <TextProperty label="帮助说明" value={node.label?.help ?? ''} onChange={value => property('label', 'help', value)} multiline />
       <RadioProperty label="标签位置" value={node.label?.position} options={[{ label: '左侧', value: 'start' }, { label: '上方', value: 'top' }]} onChange={value => property('label', 'position', value)} />
       <RadioProperty label="标签对齐" value={node.label?.align} options={[{ label: '起始', value: 'start' }, { label: '居中', value: 'center' }, { label: '末尾', value: 'end' }]} onChange={value => property('label', 'align', value)} />
-      <DraftProperty label="标签宽度" kind="number" value={node.label?.width} onApply={value => property('label', 'width', value)} />
+      {(node.label?.position ?? designer.schema!.settings?.label?.position ?? 'start') === 'start' && <DraftProperty label="标签宽度" kind="number" value={node.label?.width}
+        unit="px" placeholder={`继承表单 ${designer.schema!.settings?.label?.width ?? 100}`} onChange={value => property('label', 'width', value)} />}
       <BooleanProperty label="可见" value={node.state?.visible ?? true} onChange={value => property('state', 'visible', value)} />
       <BooleanProperty label="只读" value={node.state?.readOnly ?? false} onChange={value => property('state', 'readOnly', value)} />
       <BooleanProperty label="禁用" value={node.state?.disabled ?? false} onChange={value => property('state', 'disabled', value)} />
       {(['desktop', 'mobile'] as const).map(device => <BooleanProperty key={device} label={device === 'desktop' ? '桌面可见' : '移动端可见'} value={node.view?.devices?.includes(device) ?? true}
         onChange={visible => designer.update(node.id, current => ({ ...current, view: { devices: (['desktop', 'mobile'] as const).filter(item => item === device ? visible : current.view?.devices?.includes(item) ?? true) } }))} />)}
       {(node.kind === 'field' || node.kind === 'collection') && <>
-        <DraftProperty label="默认值 JSON" value={node.initialValue} onApply={initial} />
+        <DraftProperty label="默认值 JSON" value={node.initialValue} onChange={initial} />
         {Object.hasOwn(node, 'initialValue') && <Button variant="outline" size="sm" onClick={() => initial(undefined)}>使用组件默认值</Button>}
         {lengths && ['minLength', 'maxLength'].map((key, index) => <DraftProperty key={key} label={index ? '最大长度' : '最小长度'} kind="number" value={validationData?.[key]}
-          onApply={value => property('validation', key, value)} />)}
+          onChange={value => property('validation', key, value)} />)}
         {numeric && ['min', 'max'].map((key, index) => <DraftProperty key={key} label={index ? '最大值' : '最小值'} kind="number" value={validationData?.[key]}
-          onApply={value => property('validation', key, value)} />)}
+          onChange={value => property('validation', key, value)} />)}
         {text && <RadioProperty label="格式校验" value={'format' in (validation ?? {}) ? (validation as { format?: string }).format : undefined}
           options={[{ label: '邮箱', value: 'email' }, { label: '网址', value: 'url' }]} onChange={value => property('validation', 'format', value)} />}
       </>}
       {(props[node.component] ?? []).filter(item => node.kind === 'field' && node.component !== 'toggle' && item.key !== 'placeholder').map(item =>
-        <DraftProperty key={item.key} label={item.label} value={data?.[item.key]} kind={item.kind} onApply={value => property('props', item.key, value)} />)}
+        <DraftProperty key={item.key} label={item.label} value={data?.[item.key]} kind={item.kind} onChange={value => property('props', item.key, value)} />)}
       {['radio-group', 'checkbox-group', 'select'].includes(node.component) && <DraftProperty label="静态选项" value={'choices' in node ? node.choices?.items as unknown as JsonValue : undefined}
-        onApply={value => designer.update(node.id, current => setNodeValue(current, 'choices', value === undefined ? undefined : { items: value }))} />}
+        onChange={value => designer.update(node.id, current => setNodeValue(current, 'choices', value === undefined ? undefined : { items: value }))} />}
       {['radio-group', 'checkbox-group'].includes(node.component) && <RadioProperty label="选项排列" value={data?.orientation} options={orientations} onChange={value => property('props', 'orientation', value)} />}
       {node.component === 'select' && <BooleanProperty label="允许清空" value={data?.clearable !== false} onChange={value => property('props', 'clearable', value)} />}
-      {definition && <DraftProperty label="字段属性 JSON" value={data} onApply={value => designer.update(node.id, current => setNodeValue(current, 'props', value))} />}
+      {definition && <DraftProperty label="字段属性 JSON" value={data} onChange={value => designer.update(node.id, current => setNodeValue(current, 'props', value))} />}
     </div></details>
   </div>;
 }
@@ -88,7 +89,7 @@ export function NodeInspector({ designer }: { designer: DesignerController }) {
 function InitialValue({ node, fallback, onChange }: { node: FieldNode; fallback: JsonValue | undefined; onChange(value: JsonValue | undefined): boolean }) {
   const value = node.initialValue === undefined ? fallback : node.initialValue;
   if (node.component === 'text-input' || node.component === 'text-area') return <TextProperty label="默认值" value={typeof value === 'string' ? value : ''} multiline={node.component === 'text-area'} onChange={onChange} />;
-  if (node.component === 'number-input') return <DraftProperty label="默认值" kind="number" value={value === null ? undefined : value} onApply={value => onChange(value ?? null)} />;
+  if (node.component === 'number-input') return <DraftProperty label="默认值" kind="number" value={value === null ? undefined : value} onChange={value => onChange(value ?? null)} />;
   if (node.component === 'toggle') return <BooleanProperty label="默认开启" value={value === true} onChange={onChange} />;
   if (node.component === 'date-picker') return <label className="formbraid-designer-property">默认值<Input type="date" value={typeof value === 'string' ? value : ''} onChange={event => onChange(event.target.value || null)} /></label>;
   if (node.component === 'select' || node.component === 'radio-group') return <SelectProperty label="默认值" value={value} options={[{ label: '空值', value: null }, ...(node.choices?.items ?? [])]} onChange={onChange} />;
@@ -97,5 +98,5 @@ function InitialValue({ node, fallback, onChange }: { node: FieldNode; fallback:
       const previous = Array.isArray(value) ? value : [];
       onChange(checked ? [...previous, item.value] : previous.filter(current => !Object.is(current, item.value)));
     }} />{item.label}</label>)}</div>;
-  return <DraftProperty label="默认值" value={value} onApply={onChange} />;
+  return <DraftProperty label="默认值" value={value} onChange={onChange} />;
 }

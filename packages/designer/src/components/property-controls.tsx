@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ChangeEvent, CompositionEvent } from 'react';
 import type { JsonPrimitive, JsonValue } from '@formbraid/core';
 import { Button, Input, RadioGroup, RadioItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@formbraid/renderer/ui';
 
@@ -23,11 +24,8 @@ function propertyChoices({ value, options, onChange, allowUnset = true }: Omit<C
   return { items, selected, onValueChange };
 }
 
-export function TextProperty({ label, value, onChange, multiline = false }: { label: string; value: string; onChange(value: string): void; multiline?: boolean }) {
-  const id = useId();
-  return <div className="formbraid-designer-property"><label htmlFor={id}>{label}</label>{multiline
-    ? <Textarea id={id} value={value} onChange={event => onChange(event.target.value)} />
-    : <Input id={id} value={value} onChange={event => onChange(event.target.value)} />}</div>;
+export function TextProperty({ label, value, onChange, multiline = false }: { label: string; value: string; onChange(value: string): boolean; multiline?: boolean }) {
+  return <DraftProperty label={label} value={value} kind="text" multiline={multiline} onChange={value => onChange(value as string)} />;
 }
 
 export function BooleanProperty({ label, value, onChange }: { label: string; value: boolean; onChange(value: boolean): void }) {
@@ -58,43 +56,102 @@ export function RadioProperty({ label, value, options, onChange, allowUnset = tr
   </fieldset>;
 }
 
-/** 非完整数字、JSON 等保留为局部草稿；点击应用才提交整个属性。 */
-export function DraftProperty({ label, value, kind = 'json', onApply }: { label: string; value: JsonValue | undefined; kind?: 'json' | 'number' | 'text'; onApply(value: JsonValue | undefined): boolean }) {
-  const id = useId();
-  const text = value === undefined ? '' : kind === 'text' && typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-  const [draft, setDraft] = useState(text);
+/** 宿主回传本次修改时保留输入原文；外部替换和历史回放仍由属性值 / inspector key 同步。 */
+function usePropertyDraft<T>(value: T, key: string) {
+  const [draft, setDraft] = useState(value);
   const [error, setError] = useState('');
-  useEffect(() => { setDraft(text); setError(''); }, [text]);
-  function apply() {
-    try {
-      let value: JsonValue | undefined;
-      if (kind === 'text') value = draft;
-      else if (!draft.trim()) value = undefined;
-      else if (kind === 'number') { value = Number(draft); if (!Number.isFinite(value)) throw new Error(); }
-      else value = JSON.parse(draft) as JsonValue;
-      setError(onApply(value) ? '' : '未应用，请查看下方诊断。');
-    } catch { setError(kind === 'number' ? '请输入有效数字。' : '请输入合法 JSON。'); }
+  const echo = useRef<string | null>(null);
+  useEffect(() => {
+    if (echo.current !== key) setDraft(value);
+    echo.current = null;
+    setError('');
+  }, [key]);
+  function publish(nextKey: string, change: () => boolean) {
+    echo.current = nextKey;
+    const accepted = change();
+    if (!accepted) echo.current = null;
+    setError(accepted ? '' : '未生效，请查看下方诊断。');
   }
+  return { draft, setDraft, error, setError, publish };
+}
+
+/** 合法输入即时提交；不完整数字 / JSON 留在本地，不让规范化后的回传打断光标或重排文本。 */
+export function DraftProperty({ label, value, kind = 'json', onChange, unit, placeholder, multiline = false }: {
+  label: string; value: JsonValue | undefined; kind?: 'json' | 'number' | 'text';
+  onChange(value: JsonValue | undefined): boolean; unit?: string; placeholder?: string; multiline?: boolean;
+}) {
+  const id = useId();
+  const composing = useRef(false);
+  const format = (value: JsonValue | undefined) => value === undefined ? '' : kind === 'text' && typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  const { draft, setDraft, error, setError, publish } = usePropertyDraft(format(value), format(value));
+  function update(text: string, reportIncomplete = false) {
+    let next: JsonValue | undefined;
+    try {
+      if (kind === 'text') next = text;
+      else if (!text.trim()) next = undefined;
+      else if (kind === 'number') {
+        if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text.trim())) throw new Error();
+        next = Number(text);
+        if (!Number.isFinite(next)) throw new Error();
+      } else next = JSON.parse(text) as JsonValue;
+    } catch {
+      setError(reportIncomplete ? kind === 'number' ? '请输入完整有效的数字。' : '请输入完整合法的 JSON。' : '');
+      return;
+    }
+    // 失焦 / Enter 只检查未完成输入；合法变更已在输入事件中提交。
+    if (!reportIncomplete) publish(format(next), () => onChange(next));
+  }
+  const inputProps = {
+    id, value: draft, placeholder,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setDraft(event.target.value);
+      if (!composing.current) update(event.target.value);
+    },
+    onCompositionStart: () => { composing.current = true; },
+    onCompositionEnd: (event: CompositionEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      composing.current = false;
+      setDraft(event.currentTarget.value);
+      update(event.currentTarget.value);
+    },
+    onBlur: () => { if (!composing.current) update(draft, true); },
+    'aria-invalid': !!error,
+    'aria-describedby': [unit && `${id}-unit`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
+  };
   return <div className="formbraid-designer-property"><label htmlFor={id}>{label}</label>
-    {kind === 'json' ? <Textarea id={id} value={draft} onChange={event => setDraft(event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
-      : <Input id={id} value={draft} inputMode={kind === 'number' ? 'decimal' : undefined} onChange={event => setDraft(event.target.value)}
-        onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); apply(); } }} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />}
-    <Button variant="outline" size="sm" onClick={apply}>应用{label}</Button>
+    {kind === 'json' || multiline ? <Textarea {...inputProps} />
+      : <div className="formbraid-designer-property-value"><Input {...inputProps} inputMode={kind === 'number' ? 'decimal' : undefined}
+        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !composing.current) { event.preventDefault(); update(draft, true); } }} />
+        {unit && <span id={`${id}-unit`} className="formbraid-designer-note">{unit}</span>}
+      </div>}
     {error && <p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p>}
   </div>;
 }
 
-export function PathProperty({ path, onApply }: { path: readonly string[]; onApply(path: string[]): boolean }) {
-  const [draft, setDraft] = useState([...path]);
-  const [error, setError] = useState(false);
-  const key = JSON.stringify(path);
-  useEffect(() => { setDraft([...path]); setError(false); }, [key]);
+export function PathProperty({ path, onChange }: { path: readonly string[]; onChange(path: string[]): boolean }) {
+  const id = useId();
+  const composing = useRef(false);
+  const { draft, setDraft, error, setError, publish } = usePropertyDraft([...path], JSON.stringify(path));
+  function update(next: string[], reportIncomplete = false) {
+    if (next.some(segment => segment.length === 0)) {
+      setError(reportIncomplete ? '请填写完整的业务路径。' : '');
+      return;
+    }
+    if (!reportIncomplete) publish(JSON.stringify(next), () => onChange(next));
+  }
+  function edit(index: number, value: string) {
+    const next = draft.map((segment, current) => current === index ? value : segment);
+    setDraft(next);
+    if (!composing.current) update(next);
+  }
   return <div className="formbraid-designer-property"><span>业务路径</span>
     {draft.map((segment, index) => <div key={index} className="formbraid-designer-choice"><Input aria-label={`业务路径第${index + 1}段`} value={segment}
-      onChange={event => setDraft(draft.map((value, current) => current === index ? event.target.value : value))} aria-invalid={error} />
-      {draft.length > 1 && <Button variant="ghost" size="icon-sm" aria-label={`移除业务路径第${index + 1}段`} onClick={() => setDraft(draft.filter((_, current) => current !== index))}>×</Button>}</div>)}
-    <div className="formbraid-designer-choice"><Button variant="outline" size="sm" onClick={() => setDraft([...draft, ''])}>添加路径段</Button>
-      <Button variant="outline" size="sm" onClick={() => setError(!onApply(draft))}>应用业务路径</Button></div>
-    {error && <p role="alert" className="formbraid-designer-property-error">未应用，请查看下方诊断。</p>}
+      onChange={event => edit(index, event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={event => { composing.current = false; edit(index, event.currentTarget.value); }}
+      onBlur={() => { if (!composing.current) update(draft, true); }} />
+      {draft.length > 1 && <Button variant="ghost" size="icon-sm" aria-label={`移除业务路径第${index + 1}段`}
+        onClick={() => { const next = draft.filter((_, current) => current !== index); setDraft(next); update(next); }}>×</Button>}</div>)}
+    <div className="formbraid-designer-choice"><Button variant="outline" size="sm" onClick={() => { setDraft([...draft, '']); setError(''); }}>添加路径段</Button></div>
+    {error && <p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p>}
   </div>;
 }
