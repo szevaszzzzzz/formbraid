@@ -15,7 +15,6 @@ export default defineConfig(({ command, isPreview }) => ({
       { find: /^@formbraid\/renderer\/styles\.css$/, replacement: source('renderer/src/style/index.css') },
       { find: /^@formbraid\/designer$/, replacement: source('designer/src/index.ts') },
       { find: /^@formbraid\/designer\/styles\.css$/, replacement: source('designer/src/style/index.css') },
-      { find: /^@formbraid\/compat-v3$/, replacement: source('compat-v3/src/index.ts') },
     ] : [],
   },
   server: { host: '127.0.0.1', port: 5173, strictPort: true },

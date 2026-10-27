@@ -30,9 +30,6 @@
     },
     {
       "path": "../../packages/designer"
-    },
-    {
-      "path": "../../packages/compat-v3"
     }
   ]
 }
