@@ -70,7 +70,7 @@ export function FormDesigner(props: FormDesignerProps) {
         <SchemaDialogs designer={designer} />
         <DesignerPreview designer={designer} />
       </div></>}
-    canvasHeader={<CanvasNavigation designer={designer} />}
+    canvasTitle={<CanvasNavigation designer={designer} />}
     palette={<FieldPalette designer={designer} />}
     inspector={<DesignerInspector key={designer.selected?.node.id ?? 'root'} designer={designer} />}>
     <DesignerCanvas designer={designer} />

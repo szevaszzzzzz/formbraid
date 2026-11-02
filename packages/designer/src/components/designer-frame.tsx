@@ -8,12 +8,13 @@ export interface DesignerFrameProps extends Omit<ComponentProps<'div'>, 'childre
   palette: ReactNode;
   children: ReactNode;
   inspector: ReactNode;
+  canvasTitle?: ReactNode;
   canvasHeader?: ReactNode;
   labels?: { palette?: string; canvas?: string; inspector?: string };
 }
 
 /** 三栏布局与 UI 主题容器，不维护 Schema、选中或编辑历史。 */
-export function DesignerFrame({ toolbar, palette, inspector, canvasHeader, children, labels = {}, className = '', ref, ...props }: DesignerFrameProps) {
+export function DesignerFrame({ toolbar, palette, inspector, canvasTitle, canvasHeader, children, labels = {}, className = '', ref, ...props }: DesignerFrameProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const navigation = useRef<HTMLDivElement>(null);
@@ -63,7 +64,7 @@ export function DesignerFrame({ toolbar, palette, inspector, canvasHeader, child
         hidden={compact && workspace !== panel.key} inert={compact && workspace !== panel.key}
         role="region" aria-labelledby={`${id}-${panel.key}`}>
         <CardHeader><div className="formbraid-designer-panel-heading">
-          <CardTitle id={`${id}-${panel.key}`}>{panel.label}</CardTitle>
+          <CardTitle id={`${id}-${panel.key}`} className={panel.key === 'canvas' ? 'formbraid-designer-canvas-title' : undefined}>{panel.key === 'canvas' ? canvasTitle ?? panel.label : panel.label}</CardTitle>
           {panel.key === 'canvas' && <div className="formbraid-designer-toolbar" role="toolbar" aria-label="画布操作">{toolbar}</div>}
         </div>
           {panel.key === 'canvas' && canvasHeader}

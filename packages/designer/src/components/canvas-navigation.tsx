@@ -13,7 +13,7 @@ export function CanvasNavigation({ designer }: { designer: DesignerController })
     path.unshift({ id: entry.node.id, title: nodeTitle(entry.node, designer.catalog) });
     entry = entry.parent ? designer.index.get(entry.parent.id) : undefined;
   }
-  path.unshift({ id: null, title: '表单' });
+  path.unshift({ id: null, title: '画布' });
   const pathKey = JSON.stringify(path);
   useLayoutEffect(() => {
     const element = navigation.current;
@@ -32,15 +32,12 @@ export function CanvasNavigation({ designer }: { designer: DesignerController })
     observer.observe(element);
     return () => observer.disconnect();
   }, [pathKey]);
-  return <div className="formbraid-designer-canvas-heading">
-    <nav ref={navigation} className="formbraid-designer-path" aria-label="选中组件路径">
-      <ol>{path.map((item, index) => <li key={item.id === null ? 'root' : `node:${item.id}`}>
-        {index > 0 && <ChevronRight aria-hidden="true" />}
-        {index === path.length - 1
-          ? <span className="formbraid-designer-path-current" aria-current="true" title={item.title}>{item.title}</span>
-          : <Button variant="ghost" size="sm" title={item.title} onClick={() => designer.select(item.id)}><span>{item.title}</span></Button>}
-      </li>)}</ol>
-    </nav>
-    <span className="formbraid-designer-note formbraid-designer-node-count" role="status">{designer.index.size} 个节点</span>
-  </div>;
+  return <nav ref={navigation} className="formbraid-designer-path" aria-label="选中组件路径">
+    <ol>{path.map((item, index) => <li key={item.id === null ? 'root' : `node:${item.id}`}>
+      {index > 0 && <ChevronRight aria-hidden="true" />}
+      {index === path.length - 1
+        ? <span className="formbraid-designer-path-current" aria-current="true" title={item.title}>{item.title}</span>
+        : <Button variant="ghost" title={item.title} onClick={() => designer.select(item.id)}><span>{item.title}</span></Button>}
+    </li>)}</ol>
+  </nav>;
 }

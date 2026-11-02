@@ -17,6 +17,6 @@ export default defineConfig(({ command, isPreview }) => ({
       { find: /^@formbraid\/designer\/styles\.css$/, replacement: source('designer/src/style/index.css') },
     ] : [],
   },
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: { host: '0.0.0.0', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
 }));
