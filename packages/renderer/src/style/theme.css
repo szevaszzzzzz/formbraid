@@ -1,24 +1,27 @@
-/* shadcn Neutral theme. Values are unchanged; variables are scoped and prefixed. */
+/* FormBraid Mist Blue: custom colors using shadcn's semantic token contract.
+ * Shared by renderer, designer and instance portals; Base Nova sizing stays unchanged.
+ * Near-neutral surfaces, restrained blue actions, and the original destructive colors.
+ */
 .formbraid {
   --formbraid-radius: 0.625rem;
-  --formbraid-background: oklch(1 0 0);
-  --formbraid-foreground: oklch(0.145 0 0);
+  --formbraid-background: oklch(0.99 0.002 255);
+  --formbraid-foreground: oklch(0.22 0.025 255);
   --formbraid-card: oklch(1 0 0);
-  --formbraid-card-foreground: oklch(0.145 0 0);
+  --formbraid-card-foreground: oklch(0.22 0.025 255);
   --formbraid-popover: oklch(1 0 0);
-  --formbraid-popover-foreground: oklch(0.145 0 0);
-  --formbraid-primary: oklch(0.205 0 0);
-  --formbraid-primary-foreground: oklch(0.985 0 0);
-  --formbraid-secondary: oklch(0.97 0 0);
-  --formbraid-secondary-foreground: oklch(0.205 0 0);
-  --formbraid-muted: oklch(0.97 0 0);
-  --formbraid-muted-foreground: oklch(0.556 0 0);
-  --formbraid-accent: oklch(0.97 0 0);
-  --formbraid-accent-foreground: oklch(0.205 0 0);
+  --formbraid-popover-foreground: oklch(0.22 0.025 255);
+  --formbraid-primary: oklch(0.52 0.105 255);
+  --formbraid-primary-foreground: oklch(1 0 0);
+  --formbraid-secondary: oklch(0.955 0.01 255);
+  --formbraid-secondary-foreground: oklch(0.3 0.035 255);
+  --formbraid-muted: oklch(0.968 0.006 255);
+  --formbraid-muted-foreground: oklch(0.49 0.025 255);
+  --formbraid-accent: oklch(0.945 0.022 255);
+  --formbraid-accent-foreground: oklch(0.42 0.07 255);
   --formbraid-destructive: oklch(0.577 0.245 27.325);
-  --formbraid-border: oklch(0.922 0 0);
-  --formbraid-input: oklch(0.922 0 0);
-  --formbraid-ring: oklch(0.708 0 0);
+  --formbraid-border: oklch(0.907 0.012 255);
+  --formbraid-input: oklch(0.875 0.016 255);
+  --formbraid-ring: oklch(0.57 0.1 255);
   --formbraid-radius-sm: calc(var(--formbraid-radius) * 0.6);
   --formbraid-radius-md: calc(var(--formbraid-radius) * 0.8);
   --formbraid-radius-lg: var(--formbraid-radius);
@@ -26,24 +29,24 @@
 }
 
 .formbraid.dark, .dark .formbraid {
-  --formbraid-background: oklch(0.145 0 0);
-  --formbraid-foreground: oklch(0.985 0 0);
-  --formbraid-card: oklch(0.205 0 0);
-  --formbraid-card-foreground: oklch(0.985 0 0);
-  --formbraid-popover: oklch(0.205 0 0);
-  --formbraid-popover-foreground: oklch(0.985 0 0);
-  --formbraid-primary: oklch(0.922 0 0);
-  --formbraid-primary-foreground: oklch(0.205 0 0);
-  --formbraid-secondary: oklch(0.269 0 0);
-  --formbraid-secondary-foreground: oklch(0.985 0 0);
-  --formbraid-muted: oklch(0.269 0 0);
-  --formbraid-muted-foreground: oklch(0.708 0 0);
-  --formbraid-accent: oklch(0.269 0 0);
-  --formbraid-accent-foreground: oklch(0.985 0 0);
+  --formbraid-background: oklch(0.165 0.012 255);
+  --formbraid-foreground: oklch(0.965 0.005 255);
+  --formbraid-card: oklch(0.205 0.015 255);
+  --formbraid-card-foreground: oklch(0.965 0.005 255);
+  --formbraid-popover: oklch(0.205 0.015 255);
+  --formbraid-popover-foreground: oklch(0.965 0.005 255);
+  --formbraid-primary: oklch(0.76 0.085 255);
+  --formbraid-primary-foreground: oklch(0.19 0.035 255);
+  --formbraid-secondary: oklch(0.255 0.02 255);
+  --formbraid-secondary-foreground: oklch(0.93 0.01 255);
+  --formbraid-muted: oklch(0.255 0.02 255);
+  --formbraid-muted-foreground: oklch(0.73 0.023 255);
+  --formbraid-accent: oklch(0.285 0.04 255);
+  --formbraid-accent-foreground: oklch(0.87 0.04 255);
   --formbraid-destructive: oklch(0.704 0.191 22.216);
-  --formbraid-border: oklch(1 0 0 / 10%);
-  --formbraid-input: oklch(1 0 0 / 15%);
-  --formbraid-ring: oklch(0.556 0 0);
+  --formbraid-border: oklch(0.8 0.03 255 / 16%);
+  --formbraid-input: oklch(0.8 0.03 255 / 22%);
+  --formbraid-ring: oklch(0.76 0.085 255);
 }
 
 @theme inline {

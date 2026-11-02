@@ -75,9 +75,9 @@ flowchart TB
 
 渲染器字段和设计器界面的通用 UI 组件统一采用 [shadcn/ui](https://ui.shadcn.com/docs) 的 [Base UI 版本](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default)，按需将 TypeScript / TSX 组件源码纳入所属包维护。渲染器已适配按钮、输入、多行、单选、多选、下拉、开关、分组卡片、表格、分隔线及日历组合，调整命名空间与弹层容器，使用官方默认的 Lucide 图标；数字输入使用 Base UI NumberField，并复用官方 Input 外观。设计器复用公开的渲染器 UI，并增加 Tabs、Tooltip、Dialog 与内部 Dropdown Menu，固定同一 shadcn 提交；Tabs 的方向属性选择器适配当前 Base UI，保留其键盘行为。来源、固定提交和许可随[渲染器声明](../packages/renderer/THIRD_PARTY_NOTICES)和[设计器声明](../packages/designer/THIRD_PARTY_NOTICES)一同打包。Schema、字段注册、值控制与设计状态由 FormBraid 实现。
 
-接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与 Neutral 主题。颜色、宽高、内外边距、圆角、焦点和禁用等状态样式沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
+接入组件时优先保留 shadcn 官方默认外观，当前采用 Base Nova 样式与自定义「雾蓝（Mist Blue）」主题。颜色通过 shadcn 语义变量统一配置：近中性蓝灰底色、低饱和蓝色主色和浅蓝灰交互背景，配齐浅色 / 深色模式，错误保留官方红色；这不是官方主题预设。宽高、内外边距、圆角、焦点和禁用等状态结构沿用官方声明，不主动重新设计；仅为 `formbraid` 样式作用域与变量前缀、实例内弹层、表单绑定和字段布局做必要适配。默认按钮与输入框高度为 32px、复选框与单选框为 16px，日历单元为 28px，尺寸跟随所选官方样式，不额外统一放大。
 
-库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存 Neutral 主题变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成，`sizing.css` 只处理显式选择的小 / 大尺寸表单控件。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 负责三栏、画布选择、结构嵌套及属性面板排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
+库样式放在所属包的 `style/`，不与 `ui/` 的 TSX 混放。`renderer/src/style/index.css` 负责聚合，`theme.css` 保存雾蓝主题的浅色 / 深色变量与 Tailwind 映射，`ui.css` 保存按需纳入的官方样式与组件类组合，`renderer.css` 处理根内浏览器默认值归一化、字段与响应式布局，`repeater.css` 处理子表单布局与字段集成，`sizing.css` 只处理显式选择的小 / 大尺寸表单控件。`designer/src/style/index.css` 聚合 renderer 的公开 CSS 及本包新增样式，`ui.css` 维护新增通用控件，`designer.css` 负责三栏、画布选择、结构嵌套及属性面板排列；主题值仍只在 renderer 定义，设计器构建映射引用其公开变量。
 
 两包各用 `style/entry.js` 桥接库 JS 与 CSS 构建，`style/css-module.ts` 生成 CSS 公开子路径所需的空模块声明。独立填报导入 `@formbraid/renderer/styles.css`；使用设计器 UI 或混合使用时导入 `@formbraid/designer/styles.css`，它已包含共享样式。宿主无需配置 Tailwind 或运行 shadcn CLI，不导入全局 Preflight。图标使用 Lucide，动画 CSS 仅在构建时编译。
 

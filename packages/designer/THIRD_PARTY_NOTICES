@@ -4,9 +4,10 @@ ba1503c64472b82256d9de95e2e62c5901a38e8b:
 https://github.com/shadcn-ui/ui/tree/ba1503c64472b82256d9de95e2e62c5901a38e8b/apps/v4/registry/bases/base/ui
 https://github.com/shadcn-ui/ui/blob/ba1503c64472b82256d9de95e2e62c5901a38e8b/apps/v4/registry/styles/style-nova.css
 FormBraid scopes class names and variables, adapts orientation selectors to the
-installed Base UI API, and mounts popups inside the UI instance. Default visual
-values are preserved. Existing primitives and Neutral theme are reused through
-public @formbraid/renderer exports. Icons are provided by lucide-react.
+installed Base UI API, and mounts popups inside the UI instance. Base Nova
+dimensions, spacing and state structure are preserved. Existing primitives and
+the custom FormBraid Mist Blue theme are reused through public
+@formbraid/renderer exports. Icons are provided by lucide-react.
 
 MIT License
 

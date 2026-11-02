@@ -7,7 +7,7 @@
 }
 
 .formbraid .formbraid-button-variant-default {
-  @apply formbraid:bg-primary formbraid:text-primary-foreground formbraid:hover:bg-primary/80;
+  @apply formbraid:bg-primary formbraid:text-primary-foreground formbraid:hover:bg-primary/95;
 }
 
 .formbraid .formbraid-button-variant-outline {

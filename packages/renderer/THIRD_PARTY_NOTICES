@@ -1,15 +1,17 @@
 The UI components in src/ui, including Card, Table, Separator / FieldSeparator and
 the calendar/popover composition, selected Base Nova styles in src/style/ui.css
-and Neutral theme values in
-src/style/theme.css, are adapted from shadcn/ui at commit
+and the semantic theme scaffold in src/style/theme.css are adapted from
+shadcn/ui at commit
 ba1503c64472b82256d9de95e2e62c5901a38e8b:
 https://github.com/shadcn-ui/ui/tree/ba1503c64472b82256d9de95e2e62c5901a38e8b/apps/v4/registry/bases/base/ui
 https://github.com/shadcn-ui/ui/blob/ba1503c64472b82256d9de95e2e62c5901a38e8b/apps/v4/registry/styles/style-nova.css
 https://github.com/shadcn-ui/ui/blob/ba1503c64472b82256d9de95e2e62c5901a38e8b/apps/v4/registry/themes.ts
 FormBraid scopes class names and variables, compiles the selected official
 styles, changes portal destinations and connects fields to its form protocol.
-Default visual values are preserved. The calendar composition supports the
-renderer single-date mode. Icons are provided by the lucide-react dependency.
+Base Nova dimensions, spacing and state structure are preserved. Theme colors are
+customized as FormBraid Mist Blue, with light and dark palettes; this is not an
+official shadcn preset. The calendar composition supports the renderer
+single-date mode. Icons are provided by the lucide-react dependency.
 
 MIT License
 
