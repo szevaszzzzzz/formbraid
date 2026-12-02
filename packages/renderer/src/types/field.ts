@@ -1,4 +1,4 @@
-import type { BuiltinFieldNode, ChoiceItem, CustomComponent, Diagnostic, FormSettings, JsonObject, JsonPrimitive, JsonValue } from '@formbraid/core';
+import type { BuiltinFieldNode, ChoiceItem, CustomComponent, Diagnostic, FormSettings, JsonObject, JsonPrimitive, JsonValue } from '@myformbraid/core';
 import type { ReactNode } from 'react';
 
 export type FieldComponent = BuiltinFieldNode['component'] | CustomComponent;

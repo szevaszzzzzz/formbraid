@@ -1,6 +1,6 @@
 // Adapted from shadcn/ui Base UI Dropdown Menu (MIT). See ../../THIRD_PARTY_NOTICES.
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
-import { usePortalContainer } from '@formbraid/renderer/ui';
+import { usePortalContainer } from '@myformbraid/renderer/ui';
 import { className as classes } from './class-name';
 
 export const DropdownMenu = MenuPrimitive.Root;

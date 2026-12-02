@@ -1,6 +1,6 @@
 // Adapted from shadcn/ui Base UI Tooltip (MIT). See ../../THIRD_PARTY_NOTICES.
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
-import { usePortalContainer } from '@formbraid/renderer/ui';
+import { usePortalContainer } from '@myformbraid/renderer/ui';
 import { className as classes } from './class-name';
 
 export function TooltipProvider({ delay = 0, ...props }: TooltipPrimitive.Provider.Props) {

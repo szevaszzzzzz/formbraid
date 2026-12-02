@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { Button } from '@formbraid/renderer/ui';
+import { Button } from '@myformbraid/renderer/ui';
 import { ChevronRight } from 'lucide-react';
 import type { DesignerController } from '../state/use-designer';
 import { nodeTitle } from '../state/catalog';
@@ -34,10 +34,10 @@ export function CanvasNavigation({ designer }: { designer: DesignerController })
   }, [pathKey]);
   return <nav ref={navigation} className="formbraid-designer-path" aria-label="选中组件路径">
     <ol>{path.map((item, index) => <li key={item.id === null ? 'root' : `node:${item.id}`}>
-      {index > 0 && <ChevronRight aria-hidden="true" />}
       {index === path.length - 1
         ? <span className="formbraid-designer-path-current" aria-current="true" title={item.title}>{item.title}</span>
         : <Button variant="ghost" title={item.title} onClick={() => designer.select(item.id)}><span>{item.title}</span></Button>}
+      {index < path.length - 1 && <ChevronRight aria-hidden="true" />}
     </li>)}</ol>
   </nav>;
 }

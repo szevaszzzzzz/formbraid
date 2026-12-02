@@ -5,12 +5,14 @@ import { parseSync } from 'vite';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const packages = ['core', 'renderer', 'designer', 'compat-v3'];
+const isInternal = name => name === 'myformbraid' || name.startsWith('@myformbraid/');
 const rules = [
-  { directory: 'packages/core', name: '@formbraid/core', internal: [], external: ['valibot'] },
-  { directory: 'packages/renderer', name: '@formbraid/renderer', internal: ['@formbraid/core'] },
-  { directory: 'packages/designer', name: '@formbraid/designer', internal: ['@formbraid/core', '@formbraid/renderer'] },
-  { directory: 'packages/compat-v3', name: '@formbraid/compat-v3', internal: ['@formbraid/core'], external: [] },
-  { directory: 'apps/demo', name: '@formbraid/demo', internal: packages.map(name => `@formbraid/${name}`) },
+  { directory: 'packages/core', name: '@myformbraid/core', internal: [], external: [] },
+  { directory: 'packages/renderer', name: '@myformbraid/renderer', internal: ['@myformbraid/core'] },
+  { directory: 'packages/designer', name: '@myformbraid/designer', internal: ['@myformbraid/core', '@myformbraid/renderer'] },
+  { directory: 'packages/formbraid', name: 'myformbraid', internal: ['@myformbraid/core', '@myformbraid/renderer', '@myformbraid/designer'], external: ['react', 'react-dom'] },
+  { directory: 'packages/compat-v3', name: '@myformbraid/compat-v3', internal: ['@myformbraid/core'], external: [] },
+  { directory: 'apps/demo', name: '@myformbraid/demo', internal: [...packages.map(name => `@myformbraid/${name}`), 'myformbraid'] },
 ];
 
 function contains(directory, path) {
@@ -73,9 +75,9 @@ export async function checkBoundaries(root = projectRoot) {
   }
 
   function allowed(rule, name) {
-    if (name.startsWith('@formbraid/')) return rule.internal.includes(name);
+    if (isInternal(name)) return rule.internal.includes(name);
     if (rule.external) return rule.external.includes(name);
-    return rule.name !== '@formbraid/renderer' || !(name === 'zustand' || name === '@dnd-kit' || name.startsWith('@dnd-kit/'));
+    return rule.name !== '@myformbraid/renderer' || !(name === 'zustand' || name === '@dnd-kit' || name.startsWith('@dnd-kit/'));
   }
 
   for (const rule of rules) {
@@ -87,7 +89,7 @@ export async function checkBoundaries(root = projectRoot) {
     const runtime = { ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies };
     const declared = { ...runtime, ...manifest.devDependencies };
     for (const name of Object.keys(declared)) {
-      if ((name.startsWith('@formbraid/') || Object.hasOwn(runtime, name)) && !allowed(rule, name)) {
+      if ((isInternal(name) || Object.hasOwn(runtime, name)) && !allowed(rule, name)) {
         report(path, content, content.indexOf(JSON.stringify(name)), `${rule.name} -> ${name}: dependency is not allowed.`);
       }
     }
@@ -128,7 +130,7 @@ export async function checkBoundaries(root = projectRoot) {
         if (!Object.hasOwn(workspace.runtime, name)) {
           fail(`${specifier}: dependency must be declared in dependencies, peerDependencies or optionalDependencies.`);
         }
-        if (name.startsWith('@formbraid/')) {
+        if (isInternal(name)) {
           const target = workspaces.get(name);
           const subpath = specifier === name ? '.' : `.${specifier.slice(name.length)}`;
           if (!target || !Object.hasOwn(target.manifest.exports ?? {}, subpath)) {

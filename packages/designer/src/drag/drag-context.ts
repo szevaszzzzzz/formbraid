@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { SchemaNode } from '@formbraid/core';
+import type { SchemaNode } from '@myformbraid/core';
 import type { DragList, DragPoint, DragRect, DragTarget } from '../state/drag-target';
 import type { DesignerController } from '../state/use-designer';
 

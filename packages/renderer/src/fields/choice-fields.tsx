@@ -1,4 +1,4 @@
-import type { ChoiceValue } from '@formbraid/core';
+import type { ChoiceValue } from '@myformbraid/core';
 import type { FocusEvent } from 'react';
 import type { FieldRenderProps } from '../types/field';
 import { Button } from '../ui/button';

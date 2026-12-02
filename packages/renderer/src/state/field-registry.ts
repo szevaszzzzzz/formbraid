@@ -1,4 +1,4 @@
-import type { Diagnostic } from '@formbraid/core';
+import type { Diagnostic } from '@myformbraid/core';
 import type { FieldDefinition, FieldProperty } from '../types/field';
 import { rendererError } from '../shared/diagnostics';
 

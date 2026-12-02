@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { SchemaNode } from '@formbraid/core';
-import { Button } from '@formbraid/renderer/ui';
+import type { SchemaNode } from '@myformbraid/core';
+import { Button } from '@myformbraid/renderer/ui';
 import { ArrowDown, ArrowUp, Copy, CornerUpLeft, Ellipsis, GripVertical, Trash2 } from 'lucide-react';
 import type { DesignerController } from '../state/use-designer';
 import { designerFocusTarget, nodeActionEntry } from '../shared/node-focus';

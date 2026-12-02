@@ -1,5 +1,3 @@
-export const PACKAGE_NAME = "@formbraid/core";
-
 export type * from './types/data';
 export type * from './types/presentation';
 export type * from './types/components';

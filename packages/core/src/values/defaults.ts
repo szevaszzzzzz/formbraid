@@ -1,4 +1,4 @@
-import { copyJson, isObject } from '../shared/json';
+import { isObject } from '../shared/json';
 import { readPath, writePath } from './path';
 import type { DataPath, Diagnostic, JsonObject, JsonValue } from '../types/data';
 import type { ValueFieldDefinition } from '../types/values';
@@ -7,7 +7,16 @@ import { valueError } from './validation';
 
 /** 仅复制已经通过 JSON 检查、且不再对调用方暴露的内部数据。 */
 export function cloneValue<Value extends JsonValue>(value: Value): Value {
-  return copyJson(value).value as Value;
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(item => cloneValue(item)) as Value;
+  const output: JsonObject = {};
+  for (const [key, item] of Object.entries(value)) {
+    Object.defineProperty(output, key, {
+      value: cloneValue(item),
+      enumerable: true, configurable: true, writable: true,
+    });
+  }
+  return output as Value;
 }
 
 /** 默认值只补缺失键，不处理已有值的类型转换。 */

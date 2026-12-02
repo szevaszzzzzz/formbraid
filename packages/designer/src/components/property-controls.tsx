@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { ChangeEvent, CompositionEvent } from 'react';
-import type { JsonPrimitive, JsonValue } from '@formbraid/core';
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@formbraid/renderer/ui';
+import type { ChangeEvent, CompositionEvent, KeyboardEvent } from 'react';
+import type { JsonPrimitive, JsonValue } from '@myformbraid/core';
+import { Plus, X } from 'lucide-react';
+import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Textarea } from '@myformbraid/renderer/ui';
 import { PropertyRow } from './property-layout';
 
 interface ChoicePropertyProps {
@@ -25,13 +26,20 @@ function propertyChoices({ value, options, onChange, allowUnset = true, unsetLab
   return { items, selected, onValueChange };
 }
 
-export function TextProperty({ label, value, onChange, multiline = false, hideLabel = false }: { label: string; value: string; onChange(value: string): boolean; multiline?: boolean; hideLabel?: boolean }) {
-  return <DraftProperty label={label} value={value} kind="text" multiline={multiline} hideLabel={hideLabel} onChange={value => onChange(value as string)} />;
+export function TextProperty({ label, value, onChange, placeholder, multiline = false, hideLabel = false }: {
+  label: string; value: string; onChange(value: string): boolean; placeholder?: string; multiline?: boolean; hideLabel?: boolean;
+}) {
+  return <DraftProperty label={label} value={value} kind="text" {...(placeholder ? { placeholder } : {})} multiline={multiline} hideLabel={hideLabel} onChange={value => onChange(value as string)} />;
 }
 
 export function BooleanProperty({ label, value, onChange }: { label: string; value: boolean; onChange(value: boolean): void }) {
   const id = useId();
-  return <PropertyRow label={label} htmlFor={id} inline><Switch id={id} checked={value} onCheckedChange={onChange} /></PropertyRow>;
+  return <div className="formbraid-designer-property formbraid-designer-property-inline formbraid-designer-switch-row">
+    <label htmlFor={id} className="formbraid-designer-property-label">{label}</label>
+    <div className="formbraid-designer-property-control">
+      <Switch id={id} checked={value} onCheckedChange={onChange} />
+    </div>
+  </div>;
 }
 
 export function SelectProperty({ label, value, options, onChange, allowUnset = true, unsetLabel = '使用默认配置', inline = true }: ChoicePropertyProps) {
@@ -43,6 +51,40 @@ export function SelectProperty({ label, value, options, onChange, allowUnset = t
       <SelectContent>{items.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
     </Select>
   </PropertyRow>;
+}
+
+/** 固定 2–4 项短枚举使用分段切换条，一键切换并保持无障碍单选组键盘行为。 */
+export function SegmentedProperty({ label, value, options, onChange, allowUnset = true, unsetLabel = '默认' }: Omit<ChoicePropertyProps, 'inline'>) {
+  const id = useId();
+  const { items, selected, onValueChange } = propertyChoices({ value, options, onChange, allowUnset, unsetLabel });
+  const activeIndex = items.findIndex(item => item.value === selected);
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % items.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    onValueChange(items[next]!.value);
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+  }
+  return <div className="formbraid-designer-property formbraid-designer-property-inline">
+    <span id={id} className="formbraid-designer-property-label">{label}</span>
+    <div className="formbraid-designer-property-control">
+      <div className="formbraid-designer-segmented" role="radiogroup" aria-labelledby={id}>
+        {items.map((item, index) => {
+          const checked = item.value === selected;
+          const tabStop = checked || (activeIndex < 0 && index === 0);
+          return <button key={item.value} type="button" role="radio" aria-checked={checked} tabIndex={tabStop ? 0 : -1}
+            data-active={checked || undefined} className="formbraid-designer-segmented-item"
+            onClick={() => onValueChange(item.value)} onKeyDown={event => onKeyDown(event, index)}>
+            {item.label}
+          </button>;
+        })}
+      </div>
+    </div>
+  </div>;
 }
 
 /** 宿主回传本次修改时保留输入原文；外部替换和历史回放仍由属性值 / inspector key 同步。 */
@@ -106,14 +148,68 @@ export function DraftProperty({ label, value, kind = 'json', onChange, unit, pla
     'aria-invalid': !!error,
     'aria-describedby': [unit && `${id}-unit`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
   };
-  return <PropertyRow label={label} htmlFor={id} inline={kind !== 'json' && !multiline} hideLabel={hideLabel}
+  const isBlock = kind === 'json' || multiline;
+  return <PropertyRow label={label} htmlFor={id} inline={!hideLabel} alignStart={isBlock} hideLabel={hideLabel}
     message={error && <p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p>}>
-    {kind === 'json' || multiline ? <Textarea {...inputProps} />
+    {isBlock ? <Textarea {...inputProps} />
       : <div className="formbraid-designer-property-value"><Input {...inputProps} inputMode={kind === 'number' ? 'decimal' : undefined}
         onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !composing.current) { event.preventDefault(); update(draft, true); } }} />
         {unit && <span id={`${id}-unit`} className="formbraid-designer-note">{unit}</span>}
       </div>}
   </PropertyRow>;
+}
+
+/** 范围上下限同行输入，两侧独立草稿与即时提交，避免两行拉长属性栏。 */
+export function NumberRangeProperty({ label, minLabel, maxLabel, minPlaceholder = '最小', maxPlaceholder = '最大', minValue, maxValue, onMinChange, onMaxChange }: {
+  label: string; minLabel: string; maxLabel: string; minPlaceholder?: string; maxPlaceholder?: string;
+  minValue: JsonValue | undefined; maxValue: JsonValue | undefined;
+  onMinChange(value: JsonValue | undefined): boolean; onMaxChange(value: JsonValue | undefined): boolean;
+}) {
+  const id = useId();
+  const minComp = useRef(false);
+  const maxComp = useRef(false);
+  const fmt = (value: JsonValue | undefined) => value === undefined ? '' : JSON.stringify(value);
+  const minState = usePropertyDraft(fmt(minValue), fmt(minValue));
+  const maxState = usePropertyDraft(fmt(maxValue), fmt(maxValue));
+  function parseAndCommit(text: string, state: typeof minState, commit: (value: JsonValue | undefined) => boolean, reportIncomplete = false) {
+    let next: JsonValue | undefined;
+    try {
+      if (!text.trim()) next = undefined;
+      else {
+        if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text.trim())) throw new Error();
+        next = Number(text);
+        if (!Number.isFinite(next)) throw new Error();
+      }
+    } catch {
+      state.setError(reportIncomplete ? '请输入完整有效的数字。' : '');
+      return;
+    }
+    if (!reportIncomplete) state.publish(fmt(next), () => commit(next));
+  }
+  const error = minState.error || maxState.error;
+  return <div className="formbraid-designer-property formbraid-designer-property-inline" role="group" aria-labelledby={`${id}-label`}>
+    <span id={`${id}-label`} className="formbraid-designer-property-label">{label}</span>
+    <div className="formbraid-designer-property-control">
+      <div className="formbraid-designer-range">
+        <Input aria-label={minLabel} placeholder={minPlaceholder} inputMode="decimal" value={minState.draft}
+          aria-invalid={!!minState.error} aria-describedby={error ? `${id}-error` : undefined}
+          onChange={event => { minState.setDraft(event.target.value); if (!minComp.current) parseAndCommit(event.target.value, minState, onMinChange); }}
+          onCompositionStart={() => { minComp.current = true; }}
+          onCompositionEnd={event => { minComp.current = false; minState.setDraft(event.currentTarget.value); parseAndCommit(event.currentTarget.value, minState, onMinChange); }}
+          onBlur={() => { if (!minComp.current) parseAndCommit(minState.draft, minState, onMinChange, true); }}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !minComp.current) { event.preventDefault(); parseAndCommit(minState.draft, minState, onMinChange, true); } }} />
+        <span className="formbraid-designer-range-sep" aria-hidden="true">–</span>
+        <Input aria-label={maxLabel} placeholder={maxPlaceholder} inputMode="decimal" value={maxState.draft}
+          aria-invalid={!!maxState.error} aria-describedby={error ? `${id}-error` : undefined}
+          onChange={event => { maxState.setDraft(event.target.value); if (!maxComp.current) parseAndCommit(event.target.value, maxState, onMaxChange); }}
+          onCompositionStart={() => { maxComp.current = true; }}
+          onCompositionEnd={event => { maxComp.current = false; maxState.setDraft(event.currentTarget.value); parseAndCommit(event.currentTarget.value, maxState, onMaxChange); }}
+          onBlur={() => { if (!maxComp.current) parseAndCommit(maxState.draft, maxState, onMaxChange, true); }}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !maxComp.current) { event.preventDefault(); parseAndCommit(maxState.draft, maxState, onMaxChange, true); } }} />
+      </div>
+    </div>
+    {error && <div className="formbraid-designer-property-message"><p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p></div>}
+  </div>;
 }
 
 export function PathProperty({ path, onChange }: { path: readonly string[]; onChange(path: string[]): boolean }) {
@@ -132,15 +228,23 @@ export function PathProperty({ path, onChange }: { path: readonly string[]; onCh
     setDraft(next);
     if (!composing.current) update(next);
   }
-  return <div className="formbraid-designer-property"><span>业务路径</span>
-    {draft.map((segment, index) => <div key={index} className="formbraid-designer-choice"><Input aria-label={`业务路径第${index + 1}段`} value={segment}
-      onChange={event => edit(index, event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
-      onCompositionStart={() => { composing.current = true; }}
-      onCompositionEnd={event => { composing.current = false; edit(index, event.currentTarget.value); }}
-      onBlur={() => { if (!composing.current) update(draft, true); }} />
-      {draft.length > 1 && <Button variant="ghost" size="icon-sm" aria-label={`移除业务路径第${index + 1}段`}
-        onClick={() => { const next = draft.filter((_, current) => current !== index); setDraft(next); update(next); }}>×</Button>}</div>)}
-    <div className="formbraid-designer-choice"><Button variant="outline" size="sm" onClick={() => { setDraft([...draft, '']); setError(''); }}>添加路径段</Button></div>
-    {error && <p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p>}
+  return <div className="formbraid-designer-property formbraid-designer-property-inline formbraid-designer-property-start">
+    <span className="formbraid-designer-property-label">业务路径</span>
+    <div className="formbraid-designer-property-control">
+      <div className="formbraid-designer-path-stack">
+        {draft.map((segment, index) => <div key={index} className="formbraid-designer-choice">
+          <Input aria-label={`业务路径第${index + 1}段`} value={segment}
+            onChange={event => edit(index, event.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={event => { composing.current = false; edit(index, event.currentTarget.value); }}
+            onBlur={() => { if (!composing.current) update(draft, true); }} />
+          {draft.length > 1 && <Button variant="ghost" size="icon-xs" aria-label={`移除业务路径第${index + 1}段`} title="移除此路径段"
+            onClick={() => { const next = draft.filter((_, current) => current !== index); setDraft(next); update(next); }}><X aria-hidden="true" /></Button>}
+        </div>)}
+        <Button variant="ghost" size="xs" className="formbraid-designer-path-add"
+          onClick={() => { setDraft([...draft, '']); setError(''); }}><Plus aria-hidden="true" />添加路径段</Button>
+      </div>
+    </div>
+    {error && <div className="formbraid-designer-property-message"><p id={`${id}-error`} role="alert" className="formbraid-designer-property-error">{error}</p></div>}
   </div>;
 }

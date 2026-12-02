@@ -1,4 +1,4 @@
-import type { Diagnostic, JsonObject } from '@formbraid/core';
+import type { Diagnostic, JsonObject } from '@myformbraid/core';
 import type { RendererRepeater } from '../types/instance';
 
 export type RowEdit = { type: 'append' } | { type: 'remove'; id: string } | { type: 'move'; id: string; index: number };

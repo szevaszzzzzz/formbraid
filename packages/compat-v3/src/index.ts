@@ -1,1 +1,1 @@
-export const PACKAGE_NAME = "@formbraid/compat-v3";
+export const PACKAGE_NAME = "@myformbraid/compat-v3";

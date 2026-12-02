@@ -1,5 +1,5 @@
-import { walkSchema } from '@formbraid/core';
-import type { JsonObject, JsonValue, Schema, SchemaNode } from '@formbraid/core';
+import { walkSchema } from '@myformbraid/core';
+import type { JsonObject, JsonValue, Schema, SchemaNode } from '@myformbraid/core';
 import { editNode, indexNodes, insertionError } from './schema';
 import type { NodeEntry, NodePosition } from './schema';
 

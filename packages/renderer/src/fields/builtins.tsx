@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { BuiltinFieldNode } from '@formbraid/core';
+import type { BuiltinFieldNode } from '@myformbraid/core';
 import type { FieldDefinition } from '../types/field';
 import { NumberInput, TextArea, TextInput } from './text-fields';
 import { CheckboxField, RadioField, SelectField, ToggleField } from './choice-fields';

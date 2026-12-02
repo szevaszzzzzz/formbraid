@@ -1,4 +1,4 @@
-import type { Diagnostic } from '@formbraid/core';
+import type { Diagnostic } from '@myformbraid/core';
 
 export function Diagnostics({ errors }: { errors: readonly Diagnostic[] }) {
   if (!errors.length) return null;

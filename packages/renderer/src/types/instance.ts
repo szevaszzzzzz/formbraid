@@ -1,4 +1,4 @@
-import type { DataPath, FieldNode, RepeaterNode, Schema, ValueContext, ValuesResult } from '@formbraid/core';
+import type { DataPath, FieldNode, RepeaterNode, Schema, ValueContext, ValuesResult } from '@myformbraid/core';
 import type { FieldComponent, FieldDefinition } from './field';
 import type { RendererNodeState } from '../state/node-state';
 

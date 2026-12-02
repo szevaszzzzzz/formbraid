@@ -1,4 +1,4 @@
-import type { DataPath, Device, Diagnostic, JsonObject, ValueValidationResult } from '@formbraid/core';
+import type { DataPath, Device, Diagnostic, JsonObject, ValueValidationResult } from '@myformbraid/core';
 import type { CSSProperties } from 'react';
 import type { FieldDefinition } from './field';
 

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
-import type { CardNode, Device, SchemaNode } from '@formbraid/core';
+import type { CardNode, Device, SchemaNode } from '@myformbraid/core';
 import type { RendererInstance, RendererRow } from '../types/instance';
 import { isNodeVisible } from '../state/node-state';
 import type { useRenderer } from '../state/use-renderer';

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { DndContext, DragOverlay, KeyboardSensor, MeasuringStrategy, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { CollisionDetection, KeyboardCoordinateGetter, Modifier } from '@dnd-kit/core';
-import type { SchemaNode } from '@formbraid/core';
+import type { SchemaNode } from '@myformbraid/core';
 import { nodeTitle } from '../state/catalog';
 import { insertionErrorAt } from '../state/schema';
 import { moveError } from '../state/structure';

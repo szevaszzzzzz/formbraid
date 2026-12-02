@@ -1,16 +1,73 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { evaluateRules } from '@formbraid/core';
-import type { DataPath, Device, Diagnostic, JsonObject, JsonValue, ValueValidationResult } from '@formbraid/core';
+import { evaluateRules } from '@myformbraid/core';
+import type { DataPath, Device, Diagnostic, JsonObject, JsonValue, ValueValidationResult } from '@myformbraid/core';
 import type { FormRendererHandle, FormRendererProps, ValuesChange } from '../types/renderer';
 import type { RendererField, RendererInstance, RendererRepeater } from '../types/instance';
 import { rendererError } from '../shared/diagnostics';
 import { sameValue, snapshot } from '../shared/json';
-import { currentFields, fromFormValues, readValue, repeaterRows, rowIds, toFormValues, writeValue } from './form-values';
+import { currentFields, formValue, fromFormValues, readValue, repeaterRows, rowIds, toFormValues, writeValue } from './form-values';
 import { fieldError, repeaterError } from './errors';
 import { editRows } from './repeater-values';
 import type { RowEdit } from './repeater-values';
 import { resolveNodeState } from './node-state';
+
+const calendarDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isCalendarDateValue(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = calendarDatePattern.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCFullYear(year);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function isChoicePrimitive(value: unknown): value is string | number | boolean {
+  return typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
+}
+
+/** 仅对内置字段的合法简单值走 O(1) 增量路径；自定义字段和非法值仍回退到 core.mergeValues。 */
+function isFastBuiltinValue(component: string, value: unknown): value is JsonValue {
+  switch (component) {
+    case 'text-input':
+    case 'text-area':
+      return value === null || typeof value === 'string';
+    case 'number-input':
+      return value === null || (typeof value === 'number' && Number.isFinite(value));
+    case 'radio-group':
+    case 'select':
+      return value === null || isChoicePrimitive(value);
+    case 'checkbox-group':
+      return Array.isArray(value)
+        && Object.getPrototypeOf(value) === Array.prototype
+        && Reflect.ownKeys(value).length === value.length + 1
+        && value.every(isChoicePrimitive);
+    case 'toggle':
+      return value === null || typeof value === 'boolean';
+    case 'date-picker':
+      return value === null || isCalendarDateValue(value);
+    default:
+      return false;
+  }
+}
+
+function sameDiagnostics(left: readonly Diagnostic[], right: readonly Diagnostic[]): boolean {
+  if (left.length !== right.length) return false;
+  return left.every((error, index) => {
+    const other = right[index]!;
+    return error.code === other.code
+      && error.severity === other.severity
+      && error.message === other.message
+      && error.nodeId === other.nodeId
+      && error.path.length === other.path.length
+      && error.path.every((segment, pos) => segment === other.path[pos]);
+  });
+}
 
 /** 只检查自有数据属性，不执行未经验证的补丁访问器。 */
 function patchesArray(input: unknown, path: string[]): boolean {
@@ -30,12 +87,15 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
   const { context } = instance;
   const [initial] = useState(() => toFormValues(context.getInitialValues(), instance));
   const form = useForm<Record<string, unknown>>({ defaultValues: initial, shouldUnregister: false });
-  // Schema 在实例内固定，订阅名称也保持稳定，避免对象值导致重复重连。
-  const [watchedKeys] = useState(() => {
+  const [meta] = useState(() => {
     const sourceIds = new Set(instance.schema.rules?.map(rule => rule.when.fieldId));
-    return [...instance.repeaters.map(entry => entry.key), ...[...instance.fieldById.values()].filter(field => sourceIds.has(field.node.id)).map(field => field.key)];
+    const targetIds = new Set(instance.schema.rules?.flatMap(rule => rule.targets));
+    const rootByKey = new Map([...instance.fieldById.values()].map(field => [field.key, field]));
+    const repeaterByKey = new Map(instance.repeaters.map(entry => [entry.key, entry]));
+    const watchedKeys = [...instance.repeaters.map(entry => entry.key), ...[...instance.fieldById.values()].filter(field => sourceIds.has(field.node.id)).map(field => field.key)];
+    return { targetIds, rootByKey, repeaterByKey, watchedKeys };
   });
-  const structure = useWatch({ control: form.control, name: watchedKeys, exact: true, disabled: watchedKeys.length === 0 });
+  const structure = useWatch({ control: form.control, name: meta.watchedKeys, exact: true, disabled: meta.watchedKeys.length === 0 });
   const [errors, setErrors] = useState<Diagnostic[]>([]);
   const currentErrors = useRef<Diagnostic[]>([]);
   const inputs = useRef(new Map<string, HTMLElement>());
@@ -46,6 +106,7 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
   currentOptions.current = { props, device };
 
   function liveFields() {
+    if (!instance.schema.rules?.length && !instance.repeaters.length) return instance.bindings as RendererField[];
     const encoded = form.getValues();
     const fields = currentFields(encoded, instance);
     if (!instance.schema.rules?.length) return fields;
@@ -55,7 +116,30 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
       return effect ? { ...field, state: resolveNodeState(field.node, field.parentState, effect) } : field;
     });
   }
-  function resolveField(key: string) { return liveFields().find(field => field.key === key); }
+  function resolveField(key: string): RendererField | undefined {
+    const root = meta.rootByKey.get(key);
+    if (root) {
+      if (!meta.targetIds.has(root.node.id)) return root;
+      const effect = evaluateRules(instance.schema, getValues()).get(root.node.id);
+      return effect ? { ...root, state: resolveNodeState(root.node, root.parentState, effect) } : root;
+    }
+    const separator = key.indexOf('_');
+    if (separator > 0) {
+      const repeater = meta.repeaterByKey.get(key.slice(0, separator));
+      if (repeater) {
+        const second = key.indexOf('_', separator + 1);
+        if (second > separator + 1) {
+          const rowId = key.slice(separator + 1, second);
+          const templateKey = key.slice(second + 1);
+          const rowIndex = rowIds(form.getValues(), repeater).indexOf(rowId);
+          if (rowIndex < 0) return undefined;
+          const template = repeater.fields.find(field => field.key === templateKey);
+          return template ? { ...template, key, path: [...repeater.node.binding.path, rowIndex, ...template.node.binding.path] } : undefined;
+        }
+      }
+    }
+    return liveFields().find(field => field.key === key);
+  }
   function getValues(): JsonObject { return fromFormValues(form.getValues(), instance); }
 
   function report(next: Diagnostic[]) {
@@ -66,9 +150,11 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
       seen.add(key);
       return true;
     }).map(error => ({ ...error, path: [...error.path] }));
+    if (sameDiagnostics(currentErrors.current, copied)) return;
     currentErrors.current = copied;
     setErrors(copied);
     form.clearErrors();
+    if (!copied.length) return;
     for (const field of liveFields()) {
       const error = copied.find(error => fieldError(error, field));
       if (error) form.setError(field.key, { type: error.code, message: error.message });
@@ -104,8 +190,10 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
   }
 
   function emit(before: JsonObject, after: JsonObject, origin: ValuesChange['origin'], candidates: DataPath[] = instance.bindings.map(entry => entry.node.binding.path)) {
+    const listener = currentOptions.current.props.onValuesChange;
+    if (!listener) return;
     const changedPaths = candidates.filter(path => !sameValue(readValue(before, path), readValue(after, path))).map(path => [...path]);
-    if (changedPaths.length) currentOptions.current.props.onValuesChange?.({ values: snapshot(after), changedPaths, origin });
+    if (changedPaths.length) listener({ values: snapshot(after), changedPaths, origin });
   }
 
   function orders() { return new Map(instance.repeaters.map(entry => [entry.key, [...rowIds(form.getValues(), entry)]])); }
@@ -181,6 +269,18 @@ export function useRenderer(instance: RendererInstance, props: FormRendererProps
     const field = resolveField(entry.key);
     const mode = currentOptions.current.props.mode ?? 'edit';
     if (!field || mode === 'readOnly' || field.state.readOnly || field.state.disabled || !field.state.visible[currentOptions.current.device]) return;
+    if (!field.node.component.includes(':') && isFastBuiltinValue(field.node.component, value)) {
+      const previous = form.getValues(field.key) as JsonValue | undefined;
+      const changed = !sameValue(previous, value);
+      if (!changed && !validated.current && !currentErrors.current.length) return;
+      const targets = validated.current || currentErrors.current.length ? errorTargets() : new Set<string>();
+      if (changed) form.setValue(field.key, formValue(value), { shouldDirty: true });
+      refresh(targets);
+      if (changed && currentOptions.current.props.onValuesChange) {
+        currentOptions.current.props.onValuesChange({ values: getValues(), changedPaths: [[...field.path]], origin: 'user' });
+      }
+      return;
+    }
     const before = getValues();
     const patch = snapshot(before);
     writeValue(patch, field.path, value);

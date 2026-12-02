@@ -1,5 +1,5 @@
 {
-  "name": "@formbraid/compat-v3",
+  "name": "@myformbraid/compat-v3",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,6 +16,6 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@formbraid/core": "workspace:*"
+    "@myformbraid/core": "workspace:*"
   }
 }

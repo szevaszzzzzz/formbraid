@@ -1,4 +1,4 @@
-import { Button, UiRoot } from '@formbraid/renderer/ui';
+import { Button, UiRoot } from '@myformbraid/renderer/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, KeyboardEvent } from 'react';
 import { Copy, Redo2, Trash2, Undo2 } from 'lucide-react';
@@ -52,7 +52,7 @@ export function FormDesigner(props: FormDesignerProps) {
     if (command && key === 'z') { event.preventDefault(); event.stopPropagation(); if (event.shiftKey) designer.redo(); else designer.undo(); }
     else if (command && key === 'y') { event.preventDefault(); event.stopPropagation(); designer.redo(); }
     else if (command && key === 'd' && designer.selected) { event.preventDefault(); event.stopPropagation(); designer.copySelected(); }
-    else if (!command && key === 'delete' && designer.selected) { event.preventDefault(); event.stopPropagation(); designer.deleteSelected(); }
+    else if (!command && (key === 'delete' || key === 'backspace') && designer.selected) { event.preventDefault(); event.stopPropagation(); designer.deleteSelected(); }
   }
   return <DesignerDnd designer={designer} container={root}><DesignerFrame ref={setRoot} className={`formbraid-designer-editor ${props.className ?? ''}`} style={props.style}
     onFocusCapture={event => { if (event.target instanceof HTMLElement) focused.current = event.target; }}
@@ -64,7 +64,7 @@ export function FormDesigner(props: FormDesignerProps) {
       </div>
       <div className="formbraid-designer-actions" role="group" aria-label="选中组件操作">
         <EditorAction label="复制" disabled={!designer.selected} onClick={designer.copySelected} aria-keyshortcuts="Control+D Meta+D"><Copy aria-hidden="true" /></EditorAction>
-        <EditorAction label="删除" disabled={!designer.selected} onClick={designer.deleteSelected} aria-keyshortcuts="Delete" title="删除节点及子节点，清理相关联动；可撤销恢复。"><Trash2 aria-hidden="true" /></EditorAction>
+        <EditorAction label="删除" disabled={!designer.selected} onClick={designer.deleteSelected} aria-keyshortcuts="Delete Backspace" title="删除节点及子节点，清理相关联动；可撤销恢复。"><Trash2 aria-hidden="true" /></EditorAction>
       </div>
       <div className="formbraid-designer-actions" role="group" aria-label="表单操作">
         <SchemaDialogs designer={designer} />

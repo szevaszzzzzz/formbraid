@@ -1,8 +1,17 @@
-import type { JsonObject, JsonValue } from '@formbraid/core';
+import type { JsonObject, JsonValue } from '@myformbraid/core';
 
 /** 仅处理 core 已确认合法、由实例持有的 JSON 数据。 */
 export function snapshot<Value extends JsonValue>(value: Value): Value {
-  return JSON.parse(JSON.stringify(value)) as Value;
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(item => snapshot(item)) as Value;
+  const output: JsonObject = {};
+  for (const [key, item] of Object.entries(value)) {
+    Object.defineProperty(output, key, {
+      value: snapshot(item),
+      enumerable: true, configurable: true, writable: true,
+    });
+  }
+  return output as Value;
 }
 
 export function sameValue(left: JsonValue | undefined, right: JsonValue | undefined): boolean {

@@ -1,5 +1,5 @@
-import type { Schema } from '@formbraid/core';
-import type { FieldDefinition } from '@formbraid/renderer';
+import type { Schema } from '@myformbraid/core';
+import type { FieldDefinition } from '@myformbraid/renderer';
 
 export const acceptanceSchema: Schema = {
   format: 'formbraid',

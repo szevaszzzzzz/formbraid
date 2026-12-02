@@ -1,4 +1,3 @@
-export const PACKAGE_NAME = "@formbraid/designer";
 export { FormDesigner } from './FormDesigner';
 export type { FormDesignerProps } from './types/designer';
 export { DesignerFrame } from './components/designer-frame';

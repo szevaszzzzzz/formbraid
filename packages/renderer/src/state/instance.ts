@@ -1,5 +1,5 @@
-import { createValueContext, parseSchema } from '@formbraid/core';
-import type { Diagnostic, SchemaNode } from '@formbraid/core';
+import { createValueContext, parseSchema } from '@myformbraid/core';
+import type { Diagnostic, SchemaNode } from '@myformbraid/core';
 import { builtinFields } from '../fields/builtins';
 import type { FieldComponent, FieldDefinition } from '../types/field';
 import type { FormRendererProps } from '../types/renderer';

@@ -1,8 +1,28 @@
-import { email, pipe, safeParse, string, url } from 'valibot';
 import { isCalendarDate } from '../shared/calendar';
 import { isEmptyValue } from '../shared/json';
 import type { ValidationRules } from '../types/components';
 import type { DataPath, Diagnostic, JsonValue } from '../types/data';
+
+type UrlConstructor = {
+  new (input: string): unknown;
+  canParse?: (input: string) => boolean;
+};
+
+const emailPattern = /^[\w+-]+(?:\.[\w+-]+)*@[\da-zA-Z]+(?:[.-][\da-zA-Z]+)*\.[a-zA-Z]{2,}$/u;
+
+function isAbsoluteUrl(value: string): boolean {
+  const Url = (globalThis as { URL?: UrlConstructor }).URL;
+  if (Url) {
+    if (typeof Url.canParse === 'function') return Url.canParse(value);
+    try {
+      new Url(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return /^[a-zA-Z][a-zA-Z\d+.-]*:\/\/\S+$/.test(value);
+}
 
 export function valueError(code: string, message: string, path: DataPath, nodeId?: string): Diagnostic {
   return { code, severity: 'error', message, path, ...(nodeId === undefined ? {} : { nodeId }) };
@@ -62,8 +82,7 @@ export function checkFillingRules(
     if (rules.max !== undefined && value > rules.max) errors.push(valueError('values.max', `数值不能大于 ${rules.max}。`, path, nodeId));
   }
   if (typeof value === 'string' && value !== '' && rules.format) {
-    const format = rules.format === 'email' ? email() : url();
-    const valid = safeParse(pipe(string(), format), value).success;
+    const valid = rules.format === 'email' ? emailPattern.test(value) : isAbsoluteUrl(value);
     if (!valid) errors.push(valueError('values.format', rules.format === 'email' ? '请输入有效的邮箱地址。' : '请输入有效的绝对 URL。', path, nodeId));
   }
   return errors;

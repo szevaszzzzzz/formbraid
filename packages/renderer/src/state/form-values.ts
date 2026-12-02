@@ -1,4 +1,4 @@
-import type { DataPath, JsonObject, JsonValue } from '@formbraid/core';
+import type { DataPath, JsonObject, JsonValue } from '@myformbraid/core';
 import type { RendererField, RendererInstance, RendererRepeater, RendererRow } from '../types/instance';
 import { snapshot } from '../shared/json';
 
@@ -27,7 +27,7 @@ export function writeValue(values: JsonObject, path: DataPath, value: JsonValue)
 }
 
 /** RHF 克隆对象时使用赋值；无原型副本保留 __proto__ 等合法 JSON 键。 */
-function formValue(value: JsonValue): JsonValue {
+export function formValue(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return value.map(formValue);
   if (value === null || typeof value !== 'object') return value;
   const result: JsonObject = Object.create(null);

@@ -1,7 +1,8 @@
 {
   "name": "formbraid-workspace",
-  "version": "0.0.0",
+  "version": "0.1.0-beta.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.3",
   "engines": {
@@ -13,14 +14,14 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter @formbraid/demo dev",
-    "preview": "bun run --filter @formbraid/demo preview",
+    "dev": "bun run --filter @myformbraid/demo dev",
+    "preview": "bun run --filter @myformbraid/demo preview",
     "typecheck": "tsc -b",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "docs:check": "node scripts/check-docs.mjs",
     "check": "bun run typecheck && bun run check:boundaries && bun run docs:check",
     "build:packages": "node scripts/build-packages.mjs",
-    "build:demo": "bun run --filter @formbraid/demo build",
+    "build:demo": "bun run --filter @myformbraid/demo build",
     "build": "bun run build:packages && bun run build:demo"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import { forwardRef, useId, useImperativeHandle, useState } from 'react';
 import type { ForwardedRef } from 'react';
-import type { Diagnostic } from '@formbraid/core';
+import type { Diagnostic } from '@myformbraid/core';
 import type { FormRendererHandle, FormRendererProps } from './types/renderer';
 import { createRendererInstance } from './state/instance';
 import { rendererError } from './shared/diagnostics';

@@ -1,8 +1,8 @@
 import { memo, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import type { Device, Schema, SchemaNode } from '@formbraid/core';
-import { FormRenderer } from '@formbraid/renderer';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@formbraid/renderer/ui';
+import type { Device, DividerNode, FieldNode, Schema, SchemaNode, TextNode } from '@myformbraid/core';
+import { NodePreview } from '@myformbraid/renderer';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@myformbraid/renderer/ui';
 import { SortableContext } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { DesignerController } from '../state/use-designer';
@@ -77,7 +77,7 @@ function CanvasNode({ designer, node, device }: { designer: DesignerController; 
     </Card> : node.kind === 'collection' ? <div className="formbraid-repeater formbraid-node-list">
       <div className="formbraid-repeater-heading"><span className="formbraid-repeater-label">{node.label?.text ?? '子表单'}</span><span className="formbraid-designer-note">行模板</span></div>
       {children}
-    </div> : children ?? <FieldPreview node={node} fields={designer.fields} settings={designer.schema!.settings} device={device} />}
+    </div> : 'children' in node ? children : <FieldPreview node={node} fields={designer.fields} settings={designer.schema!.settings} device={device} />}
     {(node.state?.visible === false || node.view?.devices?.length === 0) && <span className="formbraid-designer-note">填写时隐藏</span>}
     {node.state?.readOnly && <span className="formbraid-designer-note">填写时只读</span>}
     {node.state?.disabled && <span className="formbraid-designer-note">填写时禁用</span>}
@@ -93,15 +93,14 @@ function CanvasPlaceholder({ parentId, index }: { parentId: string | null; index
   </li>;
 }
 
-const FieldPreview = memo(function FieldPreview({ node, fields, settings, device }: { node: SchemaNode; fields: DesignerController['fields']; settings: Schema['settings']; device: Device }) {
-  return <div inert aria-hidden="true" className="formbraid-designer-field-preview"><FormRenderer key={JSON.stringify([node, settings])} fields={fields}
-    schema={previewSchema(settings, node)} device={device} /></div>;
+/** 画布使用无表单实例开销的静态节点预览；填写状态、联动及终端效果由完整 FormRenderer 消费 Schema。 */
+const FieldPreview = memo(function FieldPreview({ node, fields, settings, device }: {
+  node: FieldNode | TextNode | DividerNode;
+  fields: DesignerController['fields'];
+  settings: Schema['settings'];
+  device: Device;
+}) {
+  return <div inert aria-hidden="true" className="formbraid-designer-field-preview">
+    <NodePreview node={node} fields={fields} settings={settings} device={device} />
+  </div>;
 });
-
-/** 画布展示叶子结构与默认值；填写状态、联动及终端效果由完整 renderer 消费 Schema。 */
-function previewSchema(settings: Schema['settings'], node: SchemaNode): Schema {
-  return { format: 'formbraid', schemaVersion: '1.0.0',
-    ...(settings ? { settings } : {}),
-    nodes: [{ ...node, state: { visible: true, readOnly: false, disabled: false }, view: { devices: ['desktop', 'mobile'] } }],
-  };
-}

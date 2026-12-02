@@ -1,4 +1,4 @@
-import type { DataPath, Diagnostic } from '@formbraid/core';
+import type { DataPath, Diagnostic } from '@myformbraid/core';
 import type { RendererField, RendererRepeater } from '../types/instance';
 
 function containsPath(parent: DataPath, path: DataPath): boolean {

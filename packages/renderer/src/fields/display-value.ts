@@ -1,4 +1,4 @@
-import type { FieldNode, JsonValue } from '@formbraid/core';
+import type { FieldNode, JsonValue } from '@myformbraid/core';
 
 /** 内置字段的只读文案；不访问实例或表单状态。 */
 export function displayValue(value: JsonValue | undefined, node: FieldNode): string {

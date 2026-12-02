@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
-import { importSchema } from '@formbraid/core';
-import type { Diagnostic, FormSettings, Schema } from '@formbraid/core';
+import { importSchema } from '@myformbraid/core';
+import type { Diagnostic, FormRule, FormSettings, Schema } from '@myformbraid/core';
 import type { FormDesignerProps } from '../types/designer';
 import { createDesignerStore } from './designer-store';
 import { createCatalog } from './catalog';
-import { appendNode, checkSchema, designerError, editNode, indexNodes, insertionError, insertionErrorAt, insertionTarget, prepareFields } from './schema';
+import { appendNode, checkSchema, designerError, editNode, indexNodes, insertionError, insertionErrorAt, insertionTarget, prepareFields, reconcileSchema } from './schema';
 import type { NodeEdit, NodeEntry, NodePosition } from './schema';
 import { adjacentPosition, copyNode, deleteNode, moveError, moveNode } from './structure';
 import type { MovePosition, StructuralEdit } from './structure';
@@ -20,7 +20,17 @@ export function useDesigner(props: FormDesignerProps) {
   const canUndo = useStore(store, state => state.past.length > 0);
   const canRedo = useStore(store, state => state.future.length > 0);
   const inspectorEpoch = useStore(store, state => state.inspectorEpoch);
-  const checked = useMemo(() => checkSchema(props.schema, registered.fields), [props.schema, registered]);
+  const previousSchema = useRef<Schema | null>(null);
+  const checked = useMemo(() => {
+    const result = checkSchema(props.schema, registered.fields);
+    if (!result.schema) {
+      previousSchema.current = null;
+      return result;
+    }
+    const reconciled = reconcileSchema(previousSchema.current, result.schema);
+    previousSchema.current = reconciled;
+    return { schema: reconciled, errors: [] as Diagnostic[] };
+  }, [props.schema, registered]);
   const index = useMemo(() => checked.schema ? indexNodes(checked.schema) : new Map<string, NodeEntry>(), [checked.schema]);
   const catalog = useMemo(() => createCatalog(registered.fields), [registered]);
   const selected = selectedId === null ? undefined : index.get(selectedId);
@@ -44,14 +54,15 @@ export function useDesigner(props: FormDesignerProps) {
     const state = store.getState();
     const nextSelection = accepted && request.selectionEpoch === state.selectionEpoch ? request.to.selectedId : state.selectedId;
     store.setState({
-      past: accepted ? request.past : [], future: accepted ? request.future : [], errors: [],
+      past: accepted ? request.past : [], future: accepted ? request.future : [],
+      lastMerge: accepted ? request.lastMerge : null, errors: [],
       selectedId: nextSelection !== null && current.index.has(nextSelection) ? nextSelection : null,
       inspectorEpoch: state.inspectorEpoch + (!accepted || request.replay ? 1 : 0),
     });
   }
   useEffect(synchronize, [json, store]);
 
-  function publish(next: Schema, nextSelection = store.getState().selectedId, action: HistoryAction = 'edit'): boolean {
+  function publish(next: Schema, nextSelection = store.getState().selectedId, action: HistoryAction = 'edit', mergeKey?: string): boolean {
     synchronize();
     const current = live.current;
     if (!current.schema || !current.valid || current.json === null || typeof current.change !== 'function') return false;
@@ -61,7 +72,7 @@ export function useDesigner(props: FormDesignerProps) {
     const json = JSON.stringify(result.schema);
     if (json === current.json) return true;
     const state = store.getState();
-    const request = planHistory(state, { json: current.json, selectedId: state.selectedId }, { json, selectedId: nextSelection }, action, state.selectionEpoch);
+    const request = planHistory(state, { json: current.json, selectedId: state.selectedId }, { json, selectedId: nextSelection }, action, state.selectionEpoch, mergeKey);
     pending.current = request;
     try { current.change(result.schema); return true; }
     catch {
@@ -91,7 +102,11 @@ export function useDesigner(props: FormDesignerProps) {
     reportError(message: string) { store.setState({ errors: [designerError(message)] }); },
     select(id: string | null) {
       synchronize();
-      if (id === null || live.current.index.has(id)) store.setState(state => ({ selectedId: id, errors: [], selectionEpoch: state.selectionEpoch + (state.selectedId === id ? 0 : 1) }));
+      if (id === null || live.current.index.has(id)) {
+        store.setState(state => state.selectedId === id
+          ? { errors: [] }
+          : { selectedId: id, errors: [], lastMerge: null, selectionEpoch: state.selectionEpoch + 1 });
+      }
     },
     add(component: string, position?: NodePosition) {
       synchronize();
@@ -106,18 +121,28 @@ export function useDesigner(props: FormDesignerProps) {
       // 先在目标作用域生成 ID、binding 和默认值，再定位；只发布一次完整编辑。
       return publish(position ? moveNode(next.schema, next.id, position) : next.schema, next.id) ? next.id : undefined;
     },
-    update(id: string, edit: NodeEdit): boolean {
+    update(id: string, edit: NodeEdit, mergeKey?: string): boolean {
       synchronize();
       const schema = live.current.schema;
       // 旧属性控件的回调不能改写新的选中节点或已被宿主移除的节点。
       if (!schema || store.getState().selectedId !== id || !indexNodes(schema).has(id)) return false;
-      return publish(editNode(schema, id, edit));
+      return publish(editNode(schema, id, edit), undefined, 'edit', mergeKey);
     },
-    updateSettings(edit: (settings: FormSettings) => FormSettings): boolean {
+    updateSettings(edit: (settings: FormSettings) => FormSettings, mergeKey?: string): boolean {
       synchronize();
       const current = live.current;
       if (!current.schema || !current.valid) return false;
-      return publish({ ...current.schema, settings: edit(current.schema.settings ?? {}) });
+      return publish({ ...current.schema, settings: edit(current.schema.settings ?? {}) }, undefined, 'edit', mergeKey);
+    },
+    updateRules(edit: (rules: FormRule[]) => FormRule[]): { ok: boolean; errors: Diagnostic[] } {
+      synchronize();
+      const current = live.current;
+      if (!current.schema || !current.valid) return { ok: false, errors: [designerError('当前表单不可编辑。')] };
+      const nextRules = edit([...(current.schema.rules ?? [])]);
+      const { rules: _previous, ...rest } = current.schema;
+      const candidate: Schema = nextRules.length ? { ...rest, rules: nextRules } : rest;
+      const ok = publish(candidate);
+      return { ok, errors: ok ? [] : store.getState().errors };
     },
     loadJson(text: string): { json: string | null; errors: Diagnostic[] } {
       const parsed = importSchema(text, { customFields: registered.fields.map(field => field.component) });

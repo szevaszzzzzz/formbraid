@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Device, FormSettings, SchemaNode } from '@formbraid/core';
+import type { Device, FormSettings, SchemaNode } from '@myformbraid/core';
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from 'lucide-react';
 import type { RendererRepeater, RendererRow } from '../types/instance';
 import type { useRenderer } from '../state/use-renderer';
@@ -65,7 +65,7 @@ export function RepeaterView({ entry, controller, prefix, device, readOnly, size
         const titleId = `${id}-${row.id}-title`;
         return <TableRow key={row.id} data-row-id={row.id}>
           <TableHead scope="row" id={titleId}>第 {row.index + 1} 行</TableHead>
-          {columns.map(node => <TableCell key={node.id} className="formbraid-repeater-cell">{renderNodes([node], row, titleId)}</TableCell>)}
+          {columns.map(node => <TableCell key={node.id} className="formbraid-repeater-cell" data-component={node.component}>{renderNodes([node], row, titleId)}</TableCell>)}
           {!locked && <TableCell>{actions(row)}</TableCell>}
         </TableRow>;
       })}</TableBody>

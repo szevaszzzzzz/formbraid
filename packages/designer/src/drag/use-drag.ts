@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useSortable } from '@dnd-kit/sortable';
 import type { SortingStrategy } from '@dnd-kit/sortable';
-import type { SchemaNode } from '@formbraid/core';
+import type { SchemaNode } from '@myformbraid/core';
 import { nodeTitle } from '../state/catalog';
 import type { PaletteItem } from '../state/catalog';
 import { DesignerControllerContext, dragId, dragTransition, listId, useDragView } from './drag-context';

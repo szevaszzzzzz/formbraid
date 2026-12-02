@@ -1,6 +1,6 @@
 @layer theme, base, components, utilities;
 /* One public CSS import supplies the shared theme/primitives and designer UI. */
-@import "@formbraid/renderer/styles.css";
+@import "@myformbraid/renderer/styles.css";
 @import "tailwindcss/theme.css" layer(theme) prefix(formbraid);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(formbraid) source(none);
 @import "tw-animate-css";

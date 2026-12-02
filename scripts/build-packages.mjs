@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFile, rm } from 'node:fs/promises';
+import { copyFile, readFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { build } from 'vite';
@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const packages = ['core', 'renderer', 'designer', 'compat-v3'];
+const packages = ['core', 'renderer', 'designer', 'formbraid', 'compat-v3'];
 
 // 文件迁移后 tsc 不会删除旧声明；构建前清空全部产物，再强制生成当前源码的声明。
 for (const name of packages) {
@@ -22,6 +22,20 @@ for (const name of packages) {
   const directory = resolve(root, 'packages', name);
   const manifest = JSON.parse(await readFile(resolve(directory, 'package.json'), 'utf8'));
   const external = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies });
+  const entry = name === 'renderer'
+    ? {
+      index: resolve(directory, 'src/style/entry.js'),
+      ui: resolve(directory, 'src/ui.ts'),
+    }
+    : name === 'formbraid'
+      ? {
+        index: resolve(directory, 'src/index.ts'),
+        core: resolve(directory, 'src/core.ts'),
+        renderer: resolve(directory, 'src/renderer.ts'),
+        designer: resolve(directory, 'src/designer.ts'),
+        ui: resolve(directory, 'src/ui.ts'),
+      }
+      : { index: resolve(directory, name === 'designer' ? 'src/style/entry.js' : 'src/index.ts') };
   await build({
     configFile: false,
     root: directory,
@@ -33,10 +47,7 @@ for (const name of packages) {
       copyPublicDir: false,
       sourcemap: true,
       lib: {
-        entry: name === 'renderer' ? {
-          index: resolve(directory, 'src/style/entry.js'),
-          ui: resolve(directory, 'src/ui.ts'),
-        } : { index: resolve(directory, name === 'designer' ? 'src/style/entry.js' : 'src/index.ts') },
+        entry,
         formats: ['es'],
         fileName: (_format, entryName) => `${entryName}.js`,
         cssFileName: 'style',
@@ -46,4 +57,8 @@ for (const name of packages) {
       },
     },
   });
+  if (name === 'formbraid') {
+    await copyFile(resolve(root, 'packages/designer/dist/style.css'), resolve(directory, 'dist/style.css'));
+    await copyFile(resolve(root, 'packages/renderer/dist/style.css'), resolve(directory, 'dist/renderer.css'));
+  }
 }

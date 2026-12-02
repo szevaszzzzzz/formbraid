@@ -19,7 +19,8 @@
 .formbraid .formbraid-grid[data-device="mobile"] { grid-template-columns: minmax(0, 1fr); }
 .formbraid .formbraid-grid[data-device="mobile"] > .formbraid-grid-column { grid-column: 1 / -1; }
 .formbraid .formbraid-static-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.formbraid .formbraid-field { display: grid; grid-template-columns: var(--formbraid-label-width, 100px) minmax(0, 1fr); gap: .75rem; min-width: 0; }
+.formbraid .formbraid-textarea[rows] { field-sizing: fixed; }
+.formbraid .formbraid-field { display: grid; grid-template-columns: min(var(--formbraid-label-width, 100px), 45%) minmax(0, 1fr); gap: .75rem; min-width: 0; }
 .formbraid .formbraid-field-label { padding-top: .375rem; overflow-wrap: anywhere; }
 .formbraid .formbraid-field[data-label-align="center"] > .formbraid-field-label { text-align: center; }
 .formbraid .formbraid-field[data-label-align="end"] > .formbraid-field-label { text-align: end; }

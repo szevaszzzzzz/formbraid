@@ -1,6 +1,6 @@
 # FormBraid TODO Plan
 
-基线：2026-10-19，进度更新至 2026-11-02。工程骨架、核心协议、值校验基础、最小渲染闭环、自适应布局、单层子表单、根字段联动、设计器编辑、拖拽、复制删除与撤销重做已完成；设计器 JSON 存取及预览流程已接通，原生首版综合示例与验收已完成，验证结论见第 5、7 阶段；VForm3 兼容暂缓。功能约定以[首版设计](./docs/first-release.md)为准。P0 已打通叶子字段填写与取值，P1 完成首版流程，P2 准备发布；按以下顺序推进，每阶段验证通过后再勾选。
+基线：2026-10-19，进度更新至 2026-12-02。工程骨架、核心协议、值校验基础、最小渲染闭环、自适应布局、单层子表单、根字段联动、设计器编辑、拖拽、复制删除与撤销重做已完成；设计器 JSON 存取及预览流程已接通，原生首版综合示例与验收已完成，验证结论见第 5、7 阶段；已完成设计器关键编辑能力补齐与核心 / 渲染器 / 画布轻量化优化；VForm3 兼容暂缓。功能约定以[首版设计](./docs/first-release.md)为准。P0 已打通叶子字段填写与取值，P1 完成首版流程，P2 准备发布；按以下顺序推进，每阶段验证通过后再勾选。
 
 各阶段同时遵守[项目方向与取舍](./docs/first-release.md#0-项目方向与取舍)：默认流程简单、基础行为完整，按实际使用控制依赖、体积和配置成本。轻量化从最小渲染闭环开始验证。
 
@@ -11,7 +11,7 @@
 - [x] 公开包入口统一使用 `dist`，源码 alias 仅用于示例站开发服务。
 - [x] 将包声明与源码导入的依赖边界检查接入 `bun run check`。
 - [x] 实际打包四个包，并验证 core / renderer 在独立 Vite 工程中的类型、JavaScript 与 CSS 消费。
-- [x] 渲染器目录与 npm 包名统一为 `packages/renderer`、`@formbraid/renderer`，同步开发、构建与文档引用。
+- [x] 渲染器目录与 npm 包名统一为 `packages/renderer`、`@myformbraid/renderer`，同步开发、构建与文档引用。
 
 工程验证（2026-10-19）：使用 Bun 1.4.3、Node.js 24.22.0，通过冻结锁文件离线安装、`bun run check` 与 `bun run build`；依赖版本保持固定，重命名仅同步锁文件中的工作区包名和路径。
 
@@ -241,14 +241,44 @@ JSON 与预览交付（2026-10-26）：设计器工具栏新增原生 Schema 保
 
 验证：`bun run check`、`bun run build` 及差异检查通过。源码和生产页面在 2560px / 1280px / 390px 下确认标题路径与工具栏布局、无独立路径行及节点计数、当前项可见和页面无横向溢出；祖先点击、键盘返回画布根级、选中不产生历史以及预览操作通过，无页面异常。补查源码和生产页面在根级 / 祖先 / 当前项切换及 390px 下字体度量一致、标题高度稳定。既有 demo 主块体积提示保留；验证脚本通过标准输入执行，未新增测试文件。
 
+设计器关键编辑能力与轻量化优化（2026-12-01）：
+- `@myformbraid/core` 零外部依赖化：移除 `valibot`，改用等价内置邮箱正则与 `URL` 校验（含无 `URL` 全局时的降级检查），并优化 `cloneValue` 为直接递归拷贝；`check-boundaries.mjs` 将 `core` 外部依赖约束收紧为空数组，同步更新 `bun.lock`。
+- `@myformbraid/renderer` 热路径与轻量预览：优化 `snapshot` 直接递归拷贝、为内置字段简单值输入建立 O(1) 增量写入路径（自定义字段及非法值仍回退 `core.mergeValues`）、`resolveField` 按 key / 行直接定位并跳过无变化诊断上报；抽取共享 `FieldShell`，新增并导出无 RHF / `UiRoot` / 弹层开销的静态 `NodePreview`。
+- `@myformbraid/designer` 性能与体验补齐：画布叶子预览改用 `NodePreview` 原地更新，在 `useDesigner` 增加 `reconcileSchema` 复用未变动子树与全局配置引用；为连续属性输入增加 800ms 窗口的撤销历史合并；新增可视化静态选项编辑器（支持增删、排序、文本 / 数字 / 布尔值类型切换、禁用标记与重值拦截，高级配置保留 JSON 入口）与表单级可视化联动规则编辑器（弹窗配置触发条件、智能值选择、多目标字段、then / else 覆盖及冲突提示）；补齐 macOS `Backspace` 删除快捷键（输入控件内隔离）、保存 JSON 一键复制按钮、日期范围 `min / max` 日期输入控件、栅格列布局预设（保留非空列）与栅格列快捷跨度按钮。
+- `apps/demo` 分包优化：在 `apps/demo/vite.config.ts` 配置 `react-vendor`、`dnd-vendor` 与排除 `popover` 的 `ui-vendor` 分组，消除主 chunk 超 500 kB 构建告警并保持 `date-field`（含 Popover）按需异步加载。
+
+验证：`bun run check`（101 个源码文件依赖边界与 4 份文档检查）、`bun run build`（无 chunk 体积告警）与 `git diff --check` 均通过。Node ESM 校验确认 `packages/core/dist/index.js` 零导入、邮箱 / URL（含无 `URL` 全局回退）与 `__proto__` 快照隔离通过，`packages/renderer/dist/ui.js` 无 core / RHF / 日期代码；纯状态用例覆盖 800ms 历史合并、超窗分步、回退去重与 `reconcileSchema` 引用复用。Playwright 生产页面端到端场景在 1280px / 390px / 320px 下通过：覆盖画布零嵌套弹层与兄弟节点零重建、连续输入一步撤销重做、可视化选项增删改排与类型/重值校验、可视化规则冲突拦截与增改删及预览实时执行、Backspace 删除与输入框隔离、保存 JSON 一键复制、日期范围检验、栅格预设与跨度快捷按钮、50 字段大表单及 `isEmpty` 规则压测，全程 0 页面/控制台错误，桌面与移动端页面及属性栏内部均无横向溢出；临时脚本执行后已删除。
+
+布局与样式三批综合优化（2026-12-01）：
+- P0 布局 / 样式缺陷修复：将画布路径分隔箭头移至非末项尾部并为吸顶首项增加右侧渐隐，修复长路径滚动遮挡箭头；为画布增加 `formbraid-canvas` 容器查询，低于 `32rem` 时移除工具栏组间竖线，消除换行行首残留竖线；为 `.formbraid-designer-radio-options` 设定 `width: auto`，修复预览弹窗顶部控件被 `.formbraid-radio-group` 的 `w-full` 挤折为两行；为带 `rows` 属性的 `.formbraid-textarea[rows]` 设定 `field-sizing: fixed`，使多行文本 `rows` 配置真实生效；修正 `.formbraid-checkbox` 的 `group-has-disabled/field:opacity-50` 误伤同组启用项的问题，改为按字段整体禁用与单个选项 `data-disabled` 精确控制透明度。
+- 工作台视觉节奏、弹窗与深色层级：统一三栏顶栏为 `3.25rem` 最小高度与底部分隔线，右侧属性页签铺满顶栏宽度，左栏放宽至 `15.5rem` 并将插入目标提示改为紧凑状态条；画布滚动区改用 `--formbraid-canvas` 与 `scrollbar-gutter: stable both-edges` 实现左右留白严格对称，内部表单纸面配细边框与圆角；深色模式新增 `--formbraid-canvas: oklch(0.132 0.01 255)` 修正暗槽 / 纸面 / 卡片明度递增顺序并同步 demo 暗色 body 背景，浅色模式微调 `--formbraid-input` 提升未选中输入框 / 选择控件边框可读性；属性栏分区加顶分隔线与次级眉标、选项 / 规则卡片加浅底分层、业务路径删除改用 Lucide `X` 图标；预览、联动规则与 JSON 弹窗统一为“固定顶栏 + 独立滚动正文 + 固定底栏”三段结构，预览操作纳入 `DialogFooter`，规则弹窗在宽屏下两列展示 `then / else` 分支。
+- 渲染器布局健壮性：左侧标签列宽改为 `min(var(--formbraid-label-width, 100px), 45%)` 防止窄栅格列挤压输入控件；子表单表格单元透传 `data-component` 并按 `toggle`（`6.5rem`）、`number-input`（`8rem`）与其余字段（`11rem`）分级设置最小列宽。
+
+验证：`bun run check`、`bun run build` 与 `git diff --check` 通过。Playwright 在 `1440px`（浅 / 深色）、`1080px`、`390px`、`320px` 下实测与截图复核通过：三栏顶栏底边与高度（52px）完全齐平，画布左右留白对称（31px / 31px），`textarea` `rows=6` 高度真实增大，左侧标签 `360px` 在两列栅格中钳制至 45% 且输入框保留 160px 宽度，规则弹窗总高由 ~860px 降至 687px 且 `then / else` 双列齐平，预览弹窗滚到底部时顶栏与底栏固定、单行工具条对齐且子表单分级列宽（128px / 176px）生效，暗色画布槽低于纸面明度，多选组仅禁用项透明度为 `0.5`（其余为 `1`），窄屏工具栏无孤立竖线，全程 0 页面/控制台错误及 0 溢出；临时截图已删除。
+
+左右面板重构与一体化工作台外壳（2026-12-01）：
+- 一体化工作台外壳与克制侧栏宽度：外层合并为单层圆角边框容器，三栏之间以 1px 细线无缝分割并移除栏间空隙及重复阴影，窄容器（`< 64rem`）自动归零相邻栏分隔线；紧凑桌面（`64rem–76rem`）三栏为 `16rem / 剩余空间 / 21rem`，常规及宽屏桌面（`>= 76rem`）为固定 `17.5rem / 剩余空间 / 23rem`（`280px / 368px`），避免宽屏侧栏过宽；独立 `DesignerFrame` 仍保留原有布局契约。
+- 左侧组件面板重构：移除顶部易被误认为搜索框的灰色“添加到”胶囊，改为底部固定状态栏（`点击添加到 <目标>`）；组间 20px 与组内 8px 留白建立明确亲密性层级；组件按钮采用柔和浅底配细边框与高对比图标，悬停呈现主色反馈。
+- 右侧属性面板重构（纯白对称侧栏 + 高频直展 + 扁平分组 + 横向 label/value）：恢复与左侧组件面板一致的纯白 `--formbraid-card` 底色与对称 `0.875rem`（14px）内边距，移除右侧滚动条预留偏置、多余外层卡片框及内部割裂横线，以 24px 大区块留白、10px 紧凑行距与“深色加粗分区标题 > 深色当前值 > 次灰左标签”三层字色区分结构；按使用频率重排属性层级——顶部默认展开“基础设置”（含标签、业务路径、组件参数、默认值与紧凑单行帮助说明）和“校验与状态”（将必填、新增同行并排 `NumberRangeProperty` 长度 / 数值 / 行数范围、格式校验以及可见 / 只读 / 禁用开关合一展示），底部仅折叠“布局与终端”（单字段标签覆盖 + 桌面 / 移动端可见，带 `已自定义` 轻徽标）和“高级配置”；所有常规输入、范围输入、下拉、业务路径、固定 2–4 项短枚举分段切换条（`SegmentedProperty`，原生 `radiogroup / radio` 语义与方向键切换）、右对齐开关（与输入框右边缘齐平）及 JSON 统一采用“左标签（`5rem`）+ 右控件”横向两列对齐布局，正文窄于 `16rem` 时输入行回退上下排列而开关保持左右对齐；表单属性同样无外层卡片框，规则列表保留两层全宽卡片配效果徽标。
+
+验证：`bun run check`（101 个源码文件依赖边界与 4 份文档检查）、`bun run build`（无 chunk 体积告警，`date-field` 维持按需异步加载）与 `git diff --check` 通过。Playwright 在 `1920px`（浅 / 深色）、`1440px`、`1120px`、`390px`、`320px` 下完成几何断言与截图复核：`1920px` 下左 / 中 / 右栏为 `280px / 1238px / 368px`，左右侧栏底色一致（`sameSideBg: true`），三栏无缝贴合、顶栏底边齐平（`117px`）；右侧顶栏 `TabsList`、输入框、同行范围输入与右对齐开关右边界像素级对齐（`1889px`），`最大长度` 范围输入即时更新生效，4 项分段按钮无文字截断；展开“布局与终端”、多行文本、表单属性及 390px / 320px 移动端均为 `0` 横向溢出且全程 `0` 页面/控制台错误；临时截图执行后已删除。
+
 ## 8. P2 · 发布准备
 
 依赖：1–5、7；第 6 阶段兼容能力暂缓，不阻塞当前发布准备。
 
-- [ ] 用项目固定工具版本验证锁文件安装、`bun run check`、`bun run build`、ESM / 类型 / CSS 导入和开发/生产示例。
+- [x] 用项目固定工具版本验证锁文件安装、`bun run check`、`bun run build`、ESM / 类型 / CSS 导入和开发/生产示例。
 - [ ] 复测固定的基础填报、含日期填报和设计器示例，按首版完成标准记录生产产物、初始加载及异步资源成本，与最小渲染闭环基线比较；据实际结果确认体积预算与 peer 支持范围，在 README 公布测量条件和结果。
-- [ ] 确认 npm 命名空间、许可、版本与发布文件，清理 `PACKAGE_NAME` 占位导出，在 README 补充最小真实接入示例。
-- [ ] 为渲染器、设计器与 core 制定版本和发布顺序，按实际发布范围调整 `private`；验证工作区依赖转换为可安装的版本依赖。
+- [x] 确认 npm 命名空间（`@myformbraid/*`）、开源许可（MIT）、测试版本号（`0.1.0-beta.1`）与发布文件，清理 `core / renderer / designer` 的 `PACKAGE_NAME` 占位导出，在 README 补充最小真实接入示例。
+- [x] 为渲染器、设计器与 core 制定版本和发布顺序（`core → renderer → designer`），移除三包 `private` 并配置 `publishConfig.access = public`，验证工作区依赖转换为可安装的版本依赖。
 - [x] 完成设计器独立 CSS 入口，并在仓库外验证设计器及渲染器的真实压缩包消费（当前覆盖 UI 基础，编辑功能完成后补全流程复测）。
 
 完成条件：产物可被独立项目消费，许可与包信息明确，声明的功能和兼容范围都有验证依据。
+
+选项 JSON 导入、README 重写与测试版发布准备（2026-12-01）：
+- 静态选项编辑器（`choices-editor.tsx`）新增“导入 JSON”弹窗：支持粘贴文本或上传 `.json` 文件，兼容标准对象数组 `[{ label, value, disabled? }]`、简写基础值数组（文本 / 有限数字 / 布尔）及 `{ items: [...] }` 包装，提供“替换当前选项 / 追加到末尾”与“载入当前选项”快捷填充；执行严格结构、非 `null` 值类型与重复值检查，通过后作为一步可撤销历史提交。
+- 移除示例站顶部“从空白开始 / 恢复综合示例”按钮，设计器全屏展示。
+- 重写优化 `README.md`，精简历史流水账，补充 `0.1.0-beta.1` 测试版安装与最小接入示例、包总览、能力一览与构建说明；保留全部跨文档锚点。
+- 新增仓库与三包 MIT `LICENSE`，清理 `@myformbraid/{core,renderer,designer}` 的 `PACKAGE_NAME` 占位导出，统一包名命名空间为 `@myformbraid/*`，配置 `0.1.0-beta.1` 版本、`publishConfig.access: "public"`、`files` 及 `react / react-dom ^19.0.0` peer 范围；`@myformbraid/compat-v3` 维持 `private: true` 暂不发布。
+- 发布记录（2026-12-02）：已按 `core → renderer → designer` 顺序将 `@myformbraid/core@0.1.0-beta.1`（packed 47.1 kB）、`@myformbraid/renderer@0.1.0-beta.1`（packed 75.0 kB）与 `@myformbraid/designer@0.1.0-beta.1`（packed 151.2 kB）发布至 `https://registry.npmjs.org/`（`--tag beta --access public`），工作区依赖均准确解析为 `0.1.0-beta.1`；临时发布压缩包已清理。
+- 一体化薄门面总包（2026-12-02）：新增 `packages/formbraid`（包名 `myformbraid@0.1.0-beta.1`），仅作为外层薄门面聚合 `@myformbraid/{core,renderer,designer}`，提供 `.`、`./core`、`./renderer`、`./designer`、`./ui`、`./styles.css` 与 `./renderer.css` 公开入口，不引入额外运行依赖并由 `check-boundaries.mjs` 禁止底层包反向依赖；已通过 `bun run check`（6 个工作区、107 个源码文件、4 份文档）、`bun run build`、`bun pm pack` 依赖版本转换检查（packed 25.0 kB / unpacked 209.8 kB / 22 文件）、无 DOM 全局的 Node ESM 全入口导入与严格 TypeScript 消费检查（含 CSS 副作用导入），同步更新 `README.md` 与 `docs/first-release.md`，并已发布 `myformbraid@0.1.0-beta.1` 至 `https://registry.npmjs.org/`（`--tag beta --access public`），临时发布压缩包已清理。

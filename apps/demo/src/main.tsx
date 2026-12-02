@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@formbraid/designer/styles.css';
+import '@myformbraid/designer/styles.css';
 import './styles.css';
 import { App } from './App';
 

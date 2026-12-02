@@ -1,5 +1,5 @@
-import type { BuiltinComponent, SchemaNode } from '@formbraid/core';
-import type { FieldDefinition } from '@formbraid/renderer';
+import type { BuiltinComponent, SchemaNode } from '@myformbraid/core';
+import type { FieldDefinition } from '@myformbraid/renderer';
 
 export interface PaletteItem {
   component: SchemaNode['component'];

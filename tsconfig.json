@@ -11,6 +11,9 @@
       "path": "./packages/designer"
     },
     {
+      "path": "./packages/formbraid"
+    },
+    {
       "path": "./packages/compat-v3"
     },
     {

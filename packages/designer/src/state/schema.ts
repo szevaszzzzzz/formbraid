@@ -1,7 +1,7 @@
-import { createValueContext, parseSchema, walkSchema } from '@formbraid/core';
-import type { Diagnostic, JsonObject, JsonValue, Schema, SchemaNode, WalkContext } from '@formbraid/core';
-import { checkFieldDefinitions } from '@formbraid/renderer';
-import type { FieldDefinition } from '@formbraid/renderer';
+import { createValueContext, parseSchema, walkSchema } from '@myformbraid/core';
+import type { Diagnostic, JsonObject, JsonValue, Schema, SchemaNode, WalkContext } from '@myformbraid/core';
+import { checkFieldDefinitions } from '@myformbraid/renderer';
+import type { FieldDefinition } from '@myformbraid/renderer';
 import type { PaletteItem } from './catalog';
 
 export const emptySchema: Schema = { format: 'formbraid', schemaVersion: '1.0.0', nodes: [] };
@@ -37,6 +37,54 @@ export function indexNodes(schema: Schema): Map<string, NodeEntry> {
   const result = new Map<string, NodeEntry>();
   walkSchema(schema, (node, context: WalkContext) => result.set(node.id, { node, parent: context.parent, scopeId: context.scopeId }));
   return result;
+}
+
+function sameJson(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false;
+  if (Array.isArray(left) !== Array.isArray(right)) return false;
+  if (Array.isArray(left)) {
+    const other = right as unknown[];
+    return left.length === other.length && left.every((item, index) => sameJson(item, other[index]));
+  }
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) return false;
+  return leftKeys.every(key => Object.hasOwn(right, key)
+    && sameJson((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]));
+}
+
+/** 在新解析的 Schema 中复用未变动子树与全局配置引用，避免画布无关节点重复渲染。 */
+export function reconcileSchema(previous: Schema | null, next: Schema): Schema {
+  if (!previous) return next;
+  const prevNodes = new Map<string, SchemaNode>();
+  walkSchema(previous, node => { prevNodes.set(node.id, node); });
+  function reconcileList(items: SchemaNode[], prevList?: SchemaNode[]): SchemaNode[] {
+    const mapped = items.map(item => reconcileNode(item));
+    if (prevList && prevList.length === mapped.length && mapped.every((item, index) => item === prevList[index])) return prevList;
+    return mapped;
+  }
+  function reconcileNode(node: SchemaNode): SchemaNode {
+    const prev = prevNodes.get(node.id);
+    if ('children' in node) {
+      const prevChildren = prev && 'children' in prev ? prev.children : undefined;
+      const children = reconcileList(node.children, prevChildren);
+      const candidate = children === node.children ? node : { ...node, children } as SchemaNode;
+      if (prev && 'children' in prev && prev.children === children && sameJson(prev, candidate)) return prev;
+      return candidate;
+    }
+    return prev && sameJson(prev, node) ? prev : node;
+  }
+  const nodes = reconcileList(next.nodes, previous.nodes);
+  const settings = sameJson(previous.settings, next.settings) ? previous.settings : next.settings;
+  const rules = sameJson(previous.rules, next.rules) ? previous.rules : next.rules;
+  if (nodes === previous.nodes && settings === previous.settings && rules === previous.rules && sameJson(previous, next)) return previous;
+  return {
+    ...next,
+    nodes,
+    ...(settings !== undefined ? { settings } : {}),
+    ...(rules !== undefined ? { rules } : {}),
+  };
 }
 
 /** 容器选中时添加子节点，叶子选中时添加同级节点。 */

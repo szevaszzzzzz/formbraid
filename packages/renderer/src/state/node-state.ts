@@ -1,4 +1,4 @@
-import type { Device, RuleEffect, SchemaNode } from '@formbraid/core';
+import type { Device, RuleEffect, SchemaNode } from '@myformbraid/core';
 
 export interface RendererNodeState {
   visible: Record<Device, boolean>;

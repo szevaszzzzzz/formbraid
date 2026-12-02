@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import type { Device } from '@formbraid/core';
+import type { Device } from '@myformbraid/core';
 
 /** 跟随设计器三栏/单栏布局，避免每个窄列里的字段分别切换终端。 */
 export function useCanvasDevice(element: HTMLElement | null): Device {

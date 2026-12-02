@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Device } from '@formbraid/core';
+import type { Device } from '@myformbraid/core';
 import type { FormRendererProps } from '../types/renderer';
 
 export function useDevice(container: HTMLElement | null, device: FormRendererProps['device'], breakpoint: number): Device {

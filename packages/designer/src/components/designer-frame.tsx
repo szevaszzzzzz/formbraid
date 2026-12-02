@@ -1,6 +1,6 @@
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
-import { UiRoot, Button, Card, CardContent, CardHeader, CardTitle } from '@formbraid/renderer/ui';
+import { UiRoot, Button, Card, CardContent, CardHeader, CardTitle } from '@myformbraid/renderer/ui';
 import { TooltipProvider } from '../ui/tooltip';
 
 export interface DesignerFrameProps extends Omit<ComponentProps<'div'>, 'children'> {
